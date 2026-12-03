@@ -3,13 +3,16 @@ import type {
 	JsonObject,
 	IExecuteFunctions,
 	IHttpRequestMethods,
+	ILoadOptionsFunctions,
 	INodeExecutionData,
+	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
 
 import { VIDEO_MODELS, type VideoModel } from '../shared/models';
+import { findModel, videoOptions } from '../shared/live';
 
 const MAX_SECONDS = Math.max(...VIDEO_MODELS.map((m) => m.maxSeconds));
 const DRAFT_MODELS = VIDEO_MODELS.filter((m) => m.draft);
@@ -30,11 +33,12 @@ async function api(
 	})) as IDataObject;
 }
 
-function modelOf(this: IExecuteFunctions, value: string, i: number): VideoModel {
-	const model = VIDEO_MODELS.find((m) => m.value === value || m.id === value);
+async function modelOf(this: IExecuteFunctions, value: string, i: number, cache: { cards?: IDataObject[] }): Promise<VideoModel> {
+	const model = (await findModel.call(this, value, 'video', cache)) as VideoModel | undefined;
 	if (!model) throw new NodeOperationError(this.getNode(), `Unknown model ${value}`, { itemIndex: i });
 	return model;
 }
+
 
 /** Poll a task every 10 s until it ends; failed and moderated tasks are refunded in full. */
 async function waitFor(this: IExecuteFunctions, id: string, i: number): Promise<IDataObject> {
@@ -154,20 +158,21 @@ export class HaryAiSeedance implements INodeType {
 				displayOptions: making,
 			},
 			{
-				displayName: 'Model',
+				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
-				options: VIDEO_MODELS.map((m) => ({ name: m.name, value: m.value, description: m.description })),
+				typeOptions: { loadOptionsMethod: 'getVideoModels' },
 				default: 'full', // the builder checks it is in VIDEO_MODELS
+				description: 'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 				displayOptions: making,
 			},
 			{
-				displayName: 'Model',
+				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
-				options: DRAFT_MODELS.map((m) => ({ name: m.name, value: m.value })),
+				typeOptions: { loadOptionsMethod: 'getDraftModels' },
 				default: 'full',
-				description: 'The model the draft was made with',
+				description: 'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 				displayOptions: { show: { operation: ['final'] } },
 			},
 			{
@@ -315,9 +320,21 @@ export class HaryAiSeedance implements INodeType {
 		],
 	};
 
+	methods = {
+		loadOptions: {
+			async getVideoModels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return videoOptions.call(this, false);
+			},
+			async getDraftModels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return videoOptions.call(this, true);
+			},
+		},
+	};
+
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const out: INodeExecutionData[] = [];
+		const cache: { cards?: IDataObject[] } = {};
 
 		for (let i = 0; i < items.length; i++) {
 			try {
@@ -329,7 +346,7 @@ export class HaryAiSeedance implements INodeType {
 					continue;
 				}
 
-				const model = modelOf.call(this, this.getNodeParameter('model', i) as string, i);
+				const model = await modelOf.call(this, this.getNodeParameter('model', i) as string, i, cache);
 				const lastFrame = this.getNodeParameter('returnLastFrame', i, false) as boolean;
 
 				if (operation === 'final') {

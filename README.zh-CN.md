@@ -29,7 +29,7 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 
 ## 凭证
 
-新建一个 **HaryAI API** 凭证，填写 [HaryAI 账户页](https://haryai.com/zh/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 里的 key。Base URL 保持不变。测试凭证时调用的是查询任务列表，不扣费。
+新建一个 **HaryAI API** 凭证，填写 [HaryAI 账户页](https://haryai.com/zh/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 里的 key。Base URL 保持不变。测试凭证时调用的是查询任务列表，不扣费。节点里的模型列表列出的是这个 key 能用的模型。
 
 ## 在 AI Agent 里用 DeepSeek
 

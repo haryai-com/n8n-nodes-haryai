@@ -1,14 +1,17 @@
 import type {
 	IDataObject,
 	IExecuteFunctions,
+	ILoadOptionsFunctions,
 	INodeExecutionData,
+	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 	JsonObject,
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { IMAGE_MODELS } from '../shared/models';
+import { IMAGE_MODELS, type ImageModel } from '../shared/models';
+import { findModel, imageOptions } from '../shared/live';
 
 const ALL_SIZES = [...new Set(IMAGE_MODELS.flatMap((m) => m.sizes))];
 // Seedream's pixels per size at 1:1; 1.5K stays under the 2.61 MP price step.
@@ -74,11 +77,12 @@ export class HaryAiImage implements INodeType {
 				description: 'What to draw, or what to change in the reference images. Refer to them as Image 1, Image 2.',
 			},
 			{
-				displayName: 'Model',
+				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
-				options: IMAGE_MODELS.map((m) => ({ name: m.name, value: m.value, description: m.description })),
+				typeOptions: { loadOptionsMethod: 'getImageModels' },
 				default: 'seedream', // the builder checks it is in IMAGE_MODELS
+				description: 'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			},
 			{
 				displayName: 'Size',
@@ -123,9 +127,18 @@ export class HaryAiImage implements INodeType {
 		],
 	};
 
+	methods = {
+		loadOptions: {
+			async getImageModels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return imageOptions.call(this);
+			},
+		},
+	};
+
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const out: INodeExecutionData[] = [];
+		const cache: { cards?: IDataObject[] } = {};
 
 		for (let i = 0; i < items.length; i++) {
 			try {
@@ -133,7 +146,7 @@ export class HaryAiImage implements INodeType {
 				const origin = new URL((credentials.baseUrl as string) || 'https://api.haryai.com').origin;
 				const prompt = this.getNodeParameter('prompt', i) as string;
 				const value = this.getNodeParameter('model', i) as string;
-				const model = IMAGE_MODELS.find((m) => m.value === value || m.id === value);
+				const model = (await findModel.call(this, value, 'image', cache)) as ImageModel | undefined;
 				if (!model) throw new NodeOperationError(this.getNode(), `Unknown model ${value}`, { itemIndex: i });
 				const size = this.getNodeParameter('size', i) as string;
 				const ratio = this.getNodeParameter('ratio', i) as string;

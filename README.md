@@ -29,7 +29,7 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 
 ## Credentials
 
-Create a **HaryAI API** credential with your key from the [HaryAI account page](https://haryai.com/en/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). Leave Base URL as it is. The credential test lists your tasks, which is free.
+Create a **HaryAI API** credential with your key from the [HaryAI account page](https://haryai.com/en/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). Leave Base URL as it is. The credential test lists your tasks, which is free. The nodes' model lists show the models your key may use.
 
 ## DeepSeek in the AI Agent
 
