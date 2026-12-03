@@ -39,7 +39,7 @@ No extra node: n8n's own **OpenAI Chat Model** works with HaryAI.
 2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash (`deepseek-flash`) or DeepSeek V4 Pro (`deepseek-v4-pro`). The list shows every HaryAI model; only these chat models answer there.
 3. Under **Options**, set **Maximum Number of Tokens** to 4096 or more. DeepSeek thinks before it answers, and a small limit can leave the answer empty.
 
-Example: [an AI Agent writes the prompt, HaryAI Seedance makes the video](https://github.com/haryai-com/n8n-nodes-haryai/blob/main/examples/deepseek-writes-the-prompt.json) (Seedance 2.5 Flash, 480p). Import it, then pick your two credentials.
+Example: [an AI Agent writes the prompt, HaryAI Seedance makes the video](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json) (Seedance 2.5 Flash, 480p). Import it, then pick your two credentials.
 
 ## Example
 
