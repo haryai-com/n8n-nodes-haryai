@@ -34,6 +34,7 @@
     },
     {
       "parameters": {
+        "resource": "video",
         "operation": "generate",
         "prompt": "={{ $json.output }}",
         "model": "flash",
@@ -41,8 +42,8 @@
         "ratio": "16:9",
         "duration": 5
       },
-      "name": "HaryAI Seedance",
-      "type": "n8n-nodes-haryai.haryAiSeedance",
+      "name": "HaryAI",
+      "type": "n8n-nodes-haryai.haryAi",
       "typeVersion": 1,
       "position": [520, 0],
       "credentials": { "haryAiApi": { "id": "", "name": "HaryAI API" } }
@@ -51,7 +52,7 @@
   "connections": {
     "Start": { "main": [[{ "node": "Write the prompt", "type": "main", "index": 0 }]] },
     "DeepSeek on HaryAI": { "ai_languageModel": [[{ "node": "Write the prompt", "type": "ai_languageModel", "index": 0 }]] },
-    "Write the prompt": { "main": [[{ "node": "HaryAI Seedance", "type": "main", "index": 0 }]] }
+    "Write the prompt": { "main": [[{ "node": "HaryAI", "type": "main", "index": 0 }]] }
   },
   "settings": {}
 }

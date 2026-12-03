@@ -1,0 +1,62 @@
+import type {
+	IExecuteFunctions,
+	INodeExecutionData,
+	INodeProperties,
+	INodeType,
+	INodeTypeDescription,
+} from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
+
+import { executeImage, imageLoadOptions, imageProperties } from './image';
+import { executeVideo, videoLoadOptions, videoProperties } from './video';
+
+/** A resource's fields, shown only when it is picked. */
+function forResource(resource: string, properties: INodeProperties[]): INodeProperties[] {
+	return properties.map((p) => ({
+		...p,
+		displayOptions: { ...p.displayOptions, show: { ...p.displayOptions?.show, resource: [resource] } },
+	}));
+}
+
+/** One node, as n8n's verification asks (one regular node per package):
+ *  Video (Seedance) and Image (Seedream, Nano Banana) are its resources. */
+export class HaryAi implements INodeType {
+	description: INodeTypeDescription = {
+		displayName: 'HaryAI',
+		name: 'haryAi',
+		icon: { light: 'file:haryai.svg', dark: 'file:haryai.svg' },
+		group: ['transform'],
+		version: 1,
+		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
+		description: 'Make videos with Seedance and images with Seedream and Nano Banana through HaryAI',
+		defaults: { name: 'HaryAI' },
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
+		usableAsTool: true,
+		credentials: [{ name: 'haryAiApi', required: true }],
+		properties: [
+			{
+				displayName: 'Resource',
+				name: 'resource',
+				type: 'options',
+				noDataExpression: true,
+				options: [
+					{ name: 'Video', value: 'video' },
+					{ name: 'Image', value: 'image' },
+				],
+				default: 'video',
+			},
+			...forResource('video', videoProperties),
+			...forResource('image', imageProperties),
+		],
+	};
+
+	methods = {
+		loadOptions: { ...videoLoadOptions, ...imageLoadOptions },
+	};
+
+	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
+		const resource = this.getNodeParameter('resource', 0) as string;
+		return resource === 'image' ? executeImage.call(this) : executeVideo.call(this);
+	}
+}

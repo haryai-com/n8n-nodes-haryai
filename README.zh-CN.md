@@ -4,7 +4,9 @@
 
 n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 调用字节的视频模型 Seedance 2.5，以及图片模型 Seedream 5.5 和 Nano Banana。n8n 自带的 AI Agent 也能通过 HaryAI 调用 DeepSeek（见下文）。Seedance 2.5 是 BytePlus 官方价的 88 折，Seedream 是 8 折，Nano Banana 是 5 折，DeepSeek 是 45 折。不用开 BytePlus、Google 或 DeepSeek 账号。
 
-节点名叫 **HaryAI Seedance**：
+只有一个节点 **HaryAI**，分两个资源（Resource）。
+
+**Video**（Seedance）：
 
 - **Generate Video**：提交任务，等它完成，把视频作为二进制数据连同地址一起输出
 - **Submit Task** 和 **Get Task**：时间长的任务可以先提交，之后再取结果
@@ -13,7 +15,7 @@ n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?ut
 - 支持文生视频、首帧和尾帧、参考图（最多 30 张，Flash 10 张）、用链接给参考视频和参考音频、生成声音以及台词配音对口型
 - n8n 的 AI Agent 可以把它当工具调用
 
-节点 **HaryAI Image**：
+**Image**（Seedream、Nano Banana）：
 
 - Seedream 5.5、Nano Banana 2.1 和 Nano Banana 2：文生图，也可以照着最多 14 张参考图画或者改图（填链接或 data URI）
 - 图片作为二进制数据输出（`data`、`data_1`……）
@@ -39,11 +41,11 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash (`deepseek-flash`) 或 DeepSeek V4 Pro (`deepseek-v4-pro`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
 3. 在 **Options** 里把 **Maximum Number of Tokens** 设为 4096 或更大。DeepSeek 会先思考再回答，上限太小可能拿不到回答。
 
-示例：[AI Agent 写提示词，HaryAI Seedance 出视频](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json)（Seedance 2.5 Flash，480p）。导入后选好你的两个凭证即可。
+示例：[AI Agent 写提示词，HaryAI 出视频](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json)（Seedance 2.5 Flash，480p）。导入后选好你的两个凭证即可。
 
 ## 示例
 
-Manual Trigger 接 HaryAI Seedance，选 Generate Video：
+Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 
 - Prompt：`雨后的排水沟里，一只纸船顺水漂下，特写，清晨的光`
 - Model：Seedance 2.5 Flash，480p，16:9，5 秒
