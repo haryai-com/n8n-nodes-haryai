@@ -8,16 +8,9 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-const MODELS = {
-	seedream: 'dola-seedream-5-5-261028',
-	nanoBanana21: 'gemini-nano-banana-2.1',
-	nanoBanana2: 'gemini-3.1-flash-image',
-};
-const SIZES: Record<keyof typeof MODELS, string[]> = {
-	seedream: ['1K', '1.5K', '2K'],
-	nanoBanana21: ['1K', '2K', '4K'],
-	nanoBanana2: ['1K', '2K', '4K'],
-};
+import { IMAGE_MODELS } from '../shared/models';
+
+const ALL_SIZES = [...new Set(IMAGE_MODELS.flatMap((m) => m.sizes))];
 // Seedream's pixels per size at 1:1; 1.5K stays under the 2.61 MP price step.
 const SEEDREAM_PIXELS: Record<string, number> = { '1K': 1024 * 1024, '1.5K': 2_330_000, '2K': 2048 * 2048 };
 
@@ -84,20 +77,16 @@ export class HaryAiImage implements INodeType {
 				displayName: 'Model',
 				name: 'model',
 				type: 'options',
-				options: [
-					{ name: 'Seedream 5.5', value: 'seedream' },
-					{ name: 'Nano Banana 2.1', value: 'nanoBanana21' },
-					{ name: 'Nano Banana 2', value: 'nanoBanana2' },
-				],
-				default: 'seedream',
+				options: IMAGE_MODELS.map((m) => ({ name: m.name, value: m.value, description: m.description })),
+				default: 'seedream', // the builder checks it is in IMAGE_MODELS
 			},
 			{
 				displayName: 'Size',
 				name: 'size',
 				type: 'options',
-				options: ['1K', '1.5K', '2K', '4K'].map((s) => ({ name: s, value: s })),
+				options: ALL_SIZES.map((s) => ({ name: s, value: s })),
 				default: '1K',
-				description: 'Seedream: 1K, 1.5K, 2K. Nano Banana: 1K, 2K, 4K.',
+				description: IMAGE_MODELS.map((m) => `${m.name}: ${m.sizes.join(', ')}`).join('. '),
 			},
 			{
 				displayName: 'Aspect Ratio',
@@ -113,7 +102,7 @@ export class HaryAiImage implements INodeType {
 				typeOptions: { minValue: 1, maxValue: 4 },
 				default: 1,
 				description: 'Seedream only; Nano Banana makes one image',
-				displayOptions: { show: { model: ['seedream'] } },
+				displayOptions: { show: { model: IMAGE_MODELS.filter((m) => m.dialect === 'size').map((m) => m.value) } },
 			},
 			{
 				displayName: 'Reference Images',
@@ -143,11 +132,13 @@ export class HaryAiImage implements INodeType {
 				const credentials = await this.getCredentials('haryAiApi');
 				const origin = new URL((credentials.baseUrl as string) || 'https://api.haryai.com').origin;
 				const prompt = this.getNodeParameter('prompt', i) as string;
-				const model = this.getNodeParameter('model', i) as keyof typeof MODELS;
+				const value = this.getNodeParameter('model', i) as string;
+				const model = IMAGE_MODELS.find((m) => m.value === value || m.id === value);
+				if (!model) throw new NodeOperationError(this.getNode(), `Unknown model ${value}`, { itemIndex: i });
 				const size = this.getNodeParameter('size', i) as string;
 				const ratio = this.getNodeParameter('ratio', i) as string;
-				if (!SIZES[model].includes(size)) {
-					throw new NodeOperationError(this.getNode(), `This model has ${SIZES[model].join(', ')} only`, { itemIndex: i });
+				if (!model.sizes.includes(size)) {
+					throw new NodeOperationError(this.getNode(), `${model.name} has ${model.sizes.join(', ')} only`, { itemIndex: i });
 				}
 				const refs = (((this.getNodeParameter('images', i, {}) as IDataObject).image ?? []) as IDataObject[])
 					.map((im) => (im.url as string)?.trim())
@@ -155,13 +146,13 @@ export class HaryAiImage implements INodeType {
 				if (refs.length > 14) throw new NodeOperationError(this.getNode(), 'At most 14 reference images', { itemIndex: i });
 
 				let reply: IDataObject;
-				if (model === 'seedream') {
+				if (model.dialect === 'size') {
 					reply = (await this.helpers.httpRequestWithAuthentication.call(this, 'haryAiApi', {
 						method: 'POST',
 						url: `${origin}/v1/images/generations`,
 						json: true,
 						body: {
-							model: MODELS.seedream,
+							model: model.id,
 							prompt,
 							n: this.getNodeParameter('count', i, 1) as number,
 							size: seedreamSize(ratio, size),
@@ -176,7 +167,7 @@ export class HaryAiImage implements INodeType {
 					const parts: Buffer[] = [];
 					const field = (name: string, value: string) =>
 						parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`));
-					field('model', MODELS[model]);
+					field('model', model.id);
 					field('prompt', prompt);
 					field('aspect_ratio', ratio);
 					field('image_size', size);
@@ -198,13 +189,13 @@ export class HaryAiImage implements INodeType {
 						method: 'POST',
 						url: `${origin}/v1/images/generations`,
 						json: true,
-						body: { model: MODELS[model], prompt, aspect_ratio: ratio, image_size: size },
+						body: { model: model.id, prompt, aspect_ratio: ratio, image_size: size },
 					})) as IDataObject;
 				}
 
 				const data = (reply.data ?? []) as IDataObject[];
 				if (!data.length) throw new NodeOperationError(this.getNode(), `No image in the reply: ${JSON.stringify(reply)}`, { itemIndex: i });
-				const item: INodeExecutionData = { json: { model: MODELS[model], images: data.length, usage: reply.usage ?? null }, binary: {}, pairedItem: i };
+				const item: INodeExecutionData = { json: { model: model.id, images: data.length, usage: reply.usage ?? null }, binary: {}, pairedItem: i };
 				for (const [k, d] of data.entries()) {
 					const bytes = Buffer.from(d.b64_json as string, 'base64');
 					const mime = mimeOf(bytes);

@@ -9,18 +9,10 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
 
-// The Unlock models (dreamina) have fewer content limits than the doubao
-// ones, at a higher price (https://haryai.com/en/seedance-api-pricing).
-const MODELS = {
-	full: 'doubao-seedance-2-5-260628',
-	flash: 'doubao-seedance-2-5-flash-261115',
-	fullUnlock: 'dreamina-seedance-2-5-260628',
-	flashUnlock: 'dreamina-seedance-2-5-flash-261115',
-};
+import { VIDEO_MODELS, type VideoModel } from '../shared/models';
 
-// References per request (Volcengine Ark, "创建视频生成任务"): images, videos
-// and audio clips; Flash takes fewer.
-const LIMITS = { full: [30, 10, 10], flash: [10, 5, 5] };
+const MAX_SECONDS = Math.max(...VIDEO_MODELS.map((m) => m.maxSeconds));
+const DRAFT_MODELS = VIDEO_MODELS.filter((m) => m.draft);
 
 async function api(
 	this: IExecuteFunctions,
@@ -37,6 +29,61 @@ async function api(
 		json: true,
 	})) as IDataObject;
 }
+
+function modelOf(this: IExecuteFunctions, value: string, i: number): VideoModel {
+	const model = VIDEO_MODELS.find((m) => m.value === value || m.id === value);
+	if (!model) throw new NodeOperationError(this.getNode(), `Unknown model ${value}`, { itemIndex: i });
+	return model;
+}
+
+/** Poll a task every 10 s until it ends; failed and moderated tasks are refunded in full. */
+async function waitFor(this: IExecuteFunctions, id: string, i: number): Promise<IDataObject> {
+	const deadline = Date.now() + (this.getNodeParameter('maxWait', i) as number) * 60_000;
+	for (;;) {
+		await sleep(10_000);
+		let task: IDataObject;
+		try {
+			task = await api.call(this, 'GET', `/contents/generations/tasks/${id}`);
+		} catch (error) {
+			if (Date.now() > deadline) throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
+			continue; // a dropped connection; the task keeps running
+		}
+		if (task.status === 'succeeded') return task;
+		if (task.status === 'failed') {
+			throw new NodeOperationError(this.getNode(), `Seedance task ${id} failed: ${JSON.stringify(task.error)}`, {
+				itemIndex: i,
+				description: 'The balance hold is refunded. Change the prompt or images and run again.',
+			});
+		}
+		if (Date.now() > deadline) {
+			throw new NodeOperationError(this.getNode(), `Task ${id} is still ${task.status}`, {
+				itemIndex: i,
+				description: 'Read it later with the Get Task operation.',
+			});
+		}
+	}
+}
+
+/** The finished task, with the video (and the last frame, if asked for) as binary data. */
+async function finished(this: IExecuteFunctions, id: string, i: number): Promise<INodeExecutionData> {
+	const task = await waitFor.call(this, id, i);
+	const item: INodeExecutionData = { json: task, pairedItem: i };
+	if (this.getNodeParameter('download', i) as boolean) {
+		// The links need no key and expire after 24 hours.
+		const content = task.content as IDataObject;
+		const get = async (url: string) =>
+			Buffer.from((await this.helpers.httpRequest({ method: 'GET', url, encoding: 'arraybuffer' })) as ArrayBuffer);
+		item.binary = { data: await this.helpers.prepareBinaryData(await get(content.video_url as string), `${id}.mp4`, 'video/mp4') };
+		if (content.last_frame_url) {
+			const frame = await get(content.last_frame_url as string);
+			const mime = frame[0] === 0x89 ? 'image/png' : 'image/jpeg';
+			item.binary.lastFrame = await this.helpers.prepareBinaryData(frame, `${id}-last-frame.${mime.split('/')[1]}`, mime);
+		}
+	}
+	return item;
+}
+
+const making = { show: { operation: ['generate', 'submit'] } };
 
 export class HaryAiSeedance implements INodeType {
 	description: INodeTypeDescription = {
@@ -66,16 +113,22 @@ export class HaryAiSeedance implements INodeType {
 						description: 'Submit a task, wait until it finishes and return the video',
 					},
 					{
+						name: 'Get Task',
+						value: 'get',
+						action: 'Get a video task',
+						description: 'Get the status of a task, and its video URL once it has succeeded',
+					},
+					{
 						name: 'Submit Task',
 						value: 'submit',
 						action: 'Submit a video task',
 						description: 'Submit a task and return its ID without waiting',
 					},
 					{
-						name: 'Get Task',
-						value: 'get',
-						action: 'Get a video task',
-						description: 'Get the status of a task, and its video URL once it has succeeded',
+						name: 'Turn Draft Into Final',
+						value: 'final',
+						action: 'Turn a draft into the final video',
+						description: 'Render a finished draft again at 1080p and wait for it',
 					},
 				],
 				default: 'generate',
@@ -86,7 +139,8 @@ export class HaryAiSeedance implements INodeType {
 				type: 'string',
 				required: true,
 				default: '',
-				displayOptions: { show: { operation: ['get'] } },
+				description: 'For Turn Draft Into Final: the task ID of a draft that has succeeded',
+				displayOptions: { show: { operation: ['get', 'final'] } },
 			},
 			{
 				displayName: 'Prompt',
@@ -97,20 +151,24 @@ export class HaryAiSeedance implements INodeType {
 				default: '',
 				description:
 					'Subject, action, camera, light, style. Put spoken lines in quotes and turn on Generate Audio.',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				displayOptions: making,
 			},
 			{
 				displayName: 'Model',
 				name: 'model',
 				type: 'options',
-				options: [
-					{ name: 'Seedance 2.5', value: 'full' },
-					{ name: 'Seedance 2.5 Flash (Cheaper, 480p and 720p)', value: 'flash' },
-					{ name: 'Seedance 2.5 Unlocked (Fewer Content Limits)', value: 'fullUnlock' },
-					{ name: 'Seedance 2.5 Flash Unlocked (Fewer Content Limits, 480p and 720p)', value: 'flashUnlock' },
-				],
+				options: VIDEO_MODELS.map((m) => ({ name: m.name, value: m.value, description: m.description })),
+				default: 'full', // the builder checks it is in VIDEO_MODELS
+				displayOptions: making,
+			},
+			{
+				displayName: 'Model',
+				name: 'model',
+				type: 'options',
+				options: DRAFT_MODELS.map((m) => ({ name: m.name, value: m.value })),
 				default: 'full',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				description: 'The model the draft was made with',
+				displayOptions: { show: { operation: ['final'] } },
 			},
 			{
 				displayName: 'Resolution',
@@ -122,7 +180,7 @@ export class HaryAiSeedance implements INodeType {
 					{ name: '1080p (Seedance 2.5 Only)', value: '1080p' },
 				],
 				default: '720p',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				displayOptions: making,
 			},
 			{
 				displayName: 'Aspect Ratio',
@@ -130,16 +188,16 @@ export class HaryAiSeedance implements INodeType {
 				type: 'options',
 				options: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'].map((r) => ({ name: r, value: r })),
 				default: '16:9',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				displayOptions: making,
 			},
 			{
 				displayName: 'Duration (Seconds)',
 				name: 'duration',
 				type: 'number',
-				typeOptions: { minValue: 4, maxValue: 30 },
+				typeOptions: { minValue: 4, maxValue: MAX_SECONDS },
 				default: 5,
 				description: 'Billed per second of output',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				displayOptions: making,
 			},
 			{
 				displayName: 'Generate Audio',
@@ -147,7 +205,15 @@ export class HaryAiSeedance implements INodeType {
 				type: 'boolean',
 				default: false,
 				description: 'Whether to generate sound, including spoken lines with lip sync',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+				displayOptions: making,
+			},
+			{
+				displayName: 'Draft',
+				name: 'draft',
+				type: 'boolean',
+				default: false,
+				description: `Whether to make a cheap 480p draft first (${DRAFT_MODELS.map((m) => m.name).join(', ')}). Turn the one you like into the 1080p final with Turn Draft Into Final.`,
+				displayOptions: making,
 			},
 			{
 				displayName: 'Images',
@@ -157,8 +223,8 @@ export class HaryAiSeedance implements INodeType {
 				placeholder: 'Add Image',
 				default: {},
 				description:
-					'Image URLs or data URIs. Use a first frame (and optionally a last frame), or reference images (up to 30; Flash 10), not both.',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+					'Image URLs or data URIs. Use a first frame (and optionally a last frame), or reference images, not both.',
+				displayOptions: making,
 				options: [
 					{
 						name: 'image',
@@ -193,8 +259,8 @@ export class HaryAiSeedance implements INodeType {
 				placeholder: 'Add Video or Audio',
 				default: {},
 				description:
-					'Public URLs. Videos (mp4 or mov, 480p or more) and audio (mp3 or wav) run 2 to 30 s each, videos 30 s together. Up to 10 of each (Flash 5). Not together with a first or last frame.',
-				displayOptions: { show: { operation: ['generate', 'submit'] } },
+					'Public URLs. Videos (mp4 or mov, 480p or more) and audio (mp3 or wav) run 2 to 30 s each, videos 30 s together. Not together with a first or last frame.',
+				displayOptions: making,
 				options: [
 					{
 						name: 'item',
@@ -221,12 +287,21 @@ export class HaryAiSeedance implements INodeType {
 				],
 			},
 			{
+				displayName: 'Return Last Frame',
+				name: 'returnLastFrame',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to also return the last frame (content.last_frame_url, and binary property "lastFrame" when downloading), to start the next clip from it',
+				displayOptions: { show: { operation: ['generate', 'submit', 'final'] } },
+			},
+			{
 				displayName: 'Download Video',
 				name: 'download',
 				type: 'boolean',
 				default: true,
 				description: 'Whether to return the video as binary data (property "data") as well as its URL',
-				displayOptions: { show: { operation: ['generate'] } },
+				displayOptions: { show: { operation: ['generate', 'final'] } },
 			},
 			{
 				displayName: 'Max Wait (Minutes)',
@@ -235,7 +310,7 @@ export class HaryAiSeedance implements INodeType {
 				typeOptions: { minValue: 1, maxValue: 60 },
 				default: 15,
 				description: 'Stop waiting after this long; the task keeps running and can be read with Get Task',
-				displayOptions: { show: { operation: ['generate'] } },
+				displayOptions: { show: { operation: ['generate', 'final'] } },
 			},
 		],
 	};
@@ -254,10 +329,33 @@ export class HaryAiSeedance implements INodeType {
 					continue;
 				}
 
-				const model = this.getNodeParameter('model', i) as keyof typeof MODELS;
-				const resolution = this.getNodeParameter('resolution', i) as string;
-				if ((model === 'flash' || model === 'flashUnlock') && resolution === '1080p') {
-					throw new NodeOperationError(this.getNode(), 'Seedance 2.5 Flash has 480p and 720p only', { itemIndex: i });
+				const model = modelOf.call(this, this.getNodeParameter('model', i) as string, i);
+				const lastFrame = this.getNodeParameter('returnLastFrame', i, false) as boolean;
+
+				if (operation === 'final') {
+					// The final keeps the draft's prompt, references, duration and ratio.
+					if (!model.draft) throw new NodeOperationError(this.getNode(), `${model.name} has no draft mode`, { itemIndex: i });
+					const draftId = (this.getNodeParameter('taskId', i) as string).trim();
+					const submitted = await api.call(this, 'POST', '/contents/generations/tasks', {
+						model: model.id,
+						content: [{ type: 'draft_task', draft_task: { id: draftId } }],
+						...(lastFrame ? { return_last_frame: true } : {}),
+					});
+					out.push(await finished.call(this, submitted.id as string, i));
+					continue;
+				}
+
+				const draft = this.getNodeParameter('draft', i, false) as boolean;
+				const resolution = draft ? '480p' : (this.getNodeParameter('resolution', i) as string);
+				if (draft && !model.draft) {
+					throw new NodeOperationError(this.getNode(), `${model.name} has no draft mode; use ${DRAFT_MODELS.map((m) => m.name).join(' or ')}`, { itemIndex: i });
+				}
+				if (!model.resolutions.includes(resolution)) {
+					throw new NodeOperationError(this.getNode(), `${model.name} has ${model.resolutions.join(' and ')} only`, { itemIndex: i });
+				}
+				const duration = this.getNodeParameter('duration', i) as number;
+				if (duration < model.minSeconds || duration > model.maxSeconds) {
+					throw new NodeOperationError(this.getNode(), `${model.name} makes ${model.minSeconds} to ${model.maxSeconds} seconds`, { itemIndex: i });
 				}
 				const images = (((this.getNodeParameter('images', i, {}) as IDataObject).image ?? []) as IDataObject[]).filter((im) => im.url);
 				const media = (((this.getNodeParameter('media', i, {}) as IDataObject).item ?? []) as IDataObject[]).filter((m) => m.url);
@@ -266,69 +364,36 @@ export class HaryAiSeedance implements INodeType {
 				if (frames && (roles.includes('reference_image') || media.length)) {
 					throw new NodeOperationError(this.getNode(), 'Use a first/last frame, or reference images, videos and audio, not both', { itemIndex: i });
 				}
-				const [maxImages, maxVideos, maxAudio] = LIMITS[model === 'flash' || model === 'flashUnlock' ? 'flash' : 'full'];
+				const { image: maxImages, video: maxVideos, audio: maxAudio } = model.references;
 				const videos = media.filter((m) => m.type === 'video');
 				const audio = media.filter((m) => m.type === 'audio');
 				if (images.length > (frames ? 2 : maxImages) || videos.length > maxVideos || audio.length > maxAudio) {
-					throw new NodeOperationError(this.getNode(), `This model takes up to ${maxImages} reference images, ${maxVideos} videos and ${maxAudio} audio clips (or a first and last frame)`, { itemIndex: i });
+					throw new NodeOperationError(this.getNode(), `${model.name} takes up to ${maxImages} reference images, ${maxVideos} videos and ${maxAudio} audio clips (or a first and last frame)`, { itemIndex: i });
 				}
 
 				// Always send duration: without it the longest clip is held from the balance.
 				const body: IDataObject = {
-					model: MODELS[model],
+					model: model.id,
 					content: [
 						{ type: 'text', text: this.getNodeParameter('prompt', i) as string },
 						...images.map((im) => ({ type: 'image_url', image_url: { url: im.url }, role: im.role })),
 						...videos.map((m) => ({ type: 'video_url', video_url: { url: m.url }, role: 'reference_video' })),
 						...audio.map((m) => ({ type: 'audio_url', audio_url: { url: m.url }, role: 'reference_audio' })),
 					],
-					duration: this.getNodeParameter('duration', i) as number,
+					duration,
 					resolution,
 					ratio: this.getNodeParameter('ratio', i) as string,
 					generate_audio: this.getNodeParameter('generateAudio', i) as boolean,
+					...(draft ? { draft: true } : {}),
+					...(lastFrame ? { return_last_frame: true } : {}),
 				};
 				const submitted = await api.call(this, 'POST', '/contents/generations/tasks', body);
-				const id = submitted.id as string;
 
 				if (operation === 'submit') {
 					out.push({ json: submitted, pairedItem: i });
 					continue;
 				}
-
-				// Poll every 10 s. Failed and moderated tasks are refunded in full.
-				const deadline = Date.now() + (this.getNodeParameter('maxWait', i) as number) * 60_000;
-				let task: IDataObject = {};
-				for (;;) {
-					await sleep(10_000);
-					try {
-						task = await api.call(this, 'GET', `/contents/generations/tasks/${id}`);
-					} catch (error) {
-						if (Date.now() > deadline) throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
-						continue; // a dropped connection; the task keeps running
-					}
-					if (task.status === 'succeeded') break;
-					if (task.status === 'failed') {
-						throw new NodeOperationError(this.getNode(), `Seedance task ${id} failed: ${JSON.stringify(task.error)}`, {
-							itemIndex: i,
-							description: 'The balance hold is refunded. Change the prompt or images and run again.',
-						});
-					}
-					if (Date.now() > deadline) {
-						throw new NodeOperationError(this.getNode(), `Task ${id} is still ${task.status}`, {
-							itemIndex: i,
-							description: 'Read it later with the Get Task operation.',
-						});
-					}
-				}
-
-				const item: INodeExecutionData = { json: task, pairedItem: i };
-				if (this.getNodeParameter('download', i) as boolean) {
-					// The link needs no key, redirects to storage and expires after 24 hours.
-					const url = (task.content as IDataObject).video_url as string;
-					const video = (await this.helpers.httpRequest({ method: 'GET', url, encoding: 'arraybuffer' })) as ArrayBuffer;
-					item.binary = { data: await this.helpers.prepareBinaryData(Buffer.from(video), `${id}.mp4`, 'video/mp4') };
-				}
-				out.push(item);
+				out.push(await finished.call(this, submitted.id as string, i));
 			} catch (error) {
 				if (this.continueOnFail()) {
 					out.push({ json: { error: (error as Error).message }, pairedItem: i });

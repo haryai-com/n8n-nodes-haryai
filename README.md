@@ -1,13 +1,15 @@
-# n8n-nodes-haryai: Seedance 2.5, Seedream and Nano Banana in n8n
+# n8n-nodes-haryai: Seedance 2.5, Seedream, Nano Banana and DeepSeek in n8n
 
 [中文](README.zh-CN.md)
 
-n8n community nodes for ByteDance's Seedance 2.5 video and for Seedream 5.5 and Nano Banana images, through [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). Seedance 2.5 costs 12% less than BytePlus's official price, Seedream 20% less and Nano Banana 50% less. No BytePlus or Google account needed.
+n8n community nodes for ByteDance's Seedance 2.5 video and for Seedream 5.5 and Nano Banana images, through [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). DeepSeek runs in n8n's own AI Agent through HaryAI (see below). Seedance 2.5 costs 12% less than BytePlus's official price, Seedream 20% less, Nano Banana 50% less and DeepSeek 55% less. No BytePlus, Google or DeepSeek account needed.
 
 The **HaryAI Seedance** node:
 
 - **Generate Video**: submit a task, wait for it and return the video as binary data plus its URL
 - **Submit Task** and **Get Task**: for long jobs, submit now and read the result later
+- **Draft**: a cheap 480p draft first (Seedance 2.5 and its Unlock); **Turn Draft Into Final** renders the one you like at 1080p
+- **Return Last Frame**: the clip's last frame as a URL and as binary property `lastFrame`, to start the next clip from it
 - text to video, first and last frame, reference images (up to 30; Flash 10), reference videos and audio by URL, generated sound and spoken lines with lip sync
 - usable as a tool by the n8n AI Agent
 
@@ -29,6 +31,16 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 
 Create a **HaryAI API** credential with your key from the [HaryAI account page](https://haryai.com/en/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). Leave Base URL as it is. The credential test lists your tasks, which is free.
 
+## DeepSeek in the AI Agent
+
+No extra node: n8n's own **OpenAI Chat Model** works with HaryAI.
+
+1. Create an **OpenAI** credential: API Key is your HaryAI key, **Base URL** is `https://api.haryai.com/v1`. Its test reads the model list, which is free.
+2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash (`deepseek-flash`) or DeepSeek V4 Pro (`deepseek-v4-pro`). The list shows every HaryAI model; only these chat models answer there.
+3. Under **Options**, set **Maximum Number of Tokens** to 4096 or more. DeepSeek thinks before it answers, and a small limit can leave the answer empty.
+
+Example: [an AI Agent writes the prompt, HaryAI Seedance makes the video](https://github.com/haryai-com/n8n-nodes-haryai/blob/main/examples/deepseek-writes-the-prompt.json) (Seedance 2.5 Flash, 480p). Import it, then pick your two credentials.
+
 ## Example
 
 Manual Trigger, then HaryAI Seedance with Generate Video:
@@ -47,9 +59,9 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 ## Related
 
 - [seedance-2.5-api](https://github.com/haryai-com/seedance-2.5-api): the API, curl examples, Q&A
-- [seedance-comfyui](https://github.com/haryai-com/seedance-comfyui): the same in ComfyUI
+- [comfyui-haryai](https://github.com/haryai-com/comfyui-haryai): video, images and DeepSeek in ComfyUI
 - [seedance-skill](https://github.com/haryai-com/seedance-skill): Seedance 2.5 as a Claude Code and Codex skill
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api): Nano Banana 2.1 and 2 through the OpenAI images API or Gemini's own format
 - API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md)
 
-MIT. Prices as of 2026-11-28.
+MIT. Prices as of 2026-12-03.

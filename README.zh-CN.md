@@ -1,13 +1,15 @@
-# n8n-nodes-haryai：在 n8n 里用 Seedance 2.5、Seedream 和 Nano Banana
+# n8n-nodes-haryai：在 n8n 里用 Seedance 2.5、Seedream、Nano Banana 和 DeepSeek
 
 [English](README.md)
 
-n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 调用字节的视频模型 Seedance 2.5，以及图片模型 Seedream 5.5 和 Nano Banana。Seedance 2.5 是 BytePlus 官方价 88 折，Seedream 8 折，Nano Banana 5 折。不用开 BytePlus 或 Google 账号。
+n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 调用字节的视频模型 Seedance 2.5，以及图片模型 Seedream 5.5 和 Nano Banana。n8n 自带的 AI Agent 也能通过 HaryAI 调用 DeepSeek（见下文）。Seedance 2.5 是 BytePlus 官方价的 88 折，Seedream 是 8 折，Nano Banana 是 5 折，DeepSeek 是 45 折。不用开 BytePlus、Google 或 DeepSeek 账号。
 
 节点名叫 **HaryAI Seedance**：
 
 - **Generate Video**：提交任务，等它完成，把视频作为二进制数据连同地址一起输出
 - **Submit Task** 和 **Get Task**：时间长的任务可以先提交，之后再取结果
+- **Draft**：先出一条便宜的 480p 样片（Seedance 2.5 及其 Unlock 版），满意后用 **Turn Draft Into Final** 出 1080p 成片
+- **Return Last Frame**：同时返回视频的最后一帧，既有链接，也有二进制属性 `lastFrame`，可以用作下一段的首帧
 - 支持文生视频、首帧和尾帧、参考图（最多 30 张，Flash 10 张）、用链接给参考视频和参考音频、生成声音以及台词配音对口型
 - n8n 的 AI Agent 可以把它当工具调用
 
@@ -19,7 +21,7 @@ n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?ut
 
 ## 安装
 
-在 n8n 里打开 **Settings > Community Nodes > Install**，填 `n8n-nodes-haryai`。自部署的 n8n 也可以用命令行装：
+在 n8n 里打开 **Settings > Community Nodes > Install**，填写 `n8n-nodes-haryai`。自部署的 n8n 也可以用命令行安装：
 
 ```sh
 cd ~/.n8n/nodes && npm install n8n-nodes-haryai
@@ -27,7 +29,17 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 
 ## 凭证
 
-新建一个 **HaryAI API** 凭证，填上 [HaryAI 账户页](https://haryai.com/zh/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 里的 key。Base URL 保持不变。测试凭证时调用的是查询任务列表，不扣费。
+新建一个 **HaryAI API** 凭证，填写 [HaryAI 账户页](https://haryai.com/zh/dashboard?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai) 里的 key。Base URL 保持不变。测试凭证时调用的是查询任务列表，不扣费。
+
+## 在 AI Agent 里用 DeepSeek
+
+不用另装节点，n8n 自带的 **OpenAI Chat Model** 就能接 HaryAI。
+
+1. 新建一个 **OpenAI** 凭证：API Key 填写你的 HaryAI key，**Base URL** 填写 `https://api.haryai.com/v1`。测试凭证时读取的是模型列表，不扣费。
+2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash (`deepseek-flash`) 或 DeepSeek V4 Pro (`deepseek-v4-pro`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
+3. 在 **Options** 里把 **Maximum Number of Tokens** 设为 4096 或更大。DeepSeek 会先思考再回答，上限太小可能拿不到回答。
+
+示例：[AI Agent 写提示词，HaryAI Seedance 出视频](https://github.com/haryai-com/n8n-nodes-haryai/blob/main/examples/deepseek-writes-the-prompt.json)（Seedance 2.5 Flash，480p）。导入后选好你的两个凭证即可。
 
 ## 示例
 
@@ -38,7 +50,7 @@ Manual Trigger 接 HaryAI Seedance，选 Generate Video：
 
 输出里有任务信息（status、`content.video_url`、`usage`），mp4 在二进制属性 `data` 里，可以直接接 Write Binary File、Google Drive、S3 或社交平台上传节点。
 
-图生视频：加一张图片，role 选 First Frame，填图片地址（或者上一个节点给出的 data URI）。
+图生视频：添加一张图片，role 选 First Frame，填写图片地址（或者上一个节点给出的 data URI）。
 
 ## 费用
 
@@ -47,9 +59,9 @@ Manual Trigger 接 HaryAI Seedance，选 Generate Video：
 ## 相关
 
 - [seedance-2.5-api](https://github.com/haryai-com/seedance-2.5-api)：接口本身、curl 示例和常见问题
-- [seedance-comfyui](https://github.com/haryai-com/seedance-comfyui)：在 ComfyUI 里用
+- [comfyui-haryai](https://github.com/haryai-com/comfyui-haryai)：在 ComfyUI 里用视频、图片和 DeepSeek
 - [seedance-skill](https://github.com/haryai-com/seedance-skill)：Claude Code 和 Codex 用的 Seedance 2.5 skill
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api)：用 OpenAI 图片接口或 Gemini 原生格式调 Nano Banana 2.1 和 2
 - 接口文档：[docs/video.md](https://haryai.com/docs/video.md)、[docs/image.md](https://haryai.com/docs/image.md)
 
-MIT 许可。价格截至 2026-11-28。
+MIT 许可。价格截至 2026-12-03。
