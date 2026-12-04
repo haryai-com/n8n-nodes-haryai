@@ -38,7 +38,7 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 不用另装节点，n8n 自带的 **OpenAI Chat Model** 就能接 HaryAI。
 
 1. 新建一个 **OpenAI** 凭证：API Key 填写你的 HaryAI key，**Base URL** 填写 `https://api.haryai.com/v1`。测试凭证时读取的是模型列表，不扣费。
-2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash (`deepseek-flash`) 或 DeepSeek V4 Pro (`deepseek-v4-pro`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
+2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash (`deepseek-flash`)、DeepSeek V4 Pro (`deepseek-v4-pro`) 或 MiniMax M4 (`MiniMax-M4`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
 3. 在 **Options** 里把 **Maximum Number of Tokens** 设为 4096 或更大。DeepSeek 会先思考再回答，上限太小可能拿不到回答。
 
 示例：[AI Agent 写提示词，HaryAI 出视频](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json)（Seedance 2.5 Flash，480p）。导入后选好你的两个凭证即可。
@@ -66,4 +66,4 @@ Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api)：用 OpenAI 图片接口或 Gemini 原生格式调 Nano Banana 2.1 和 2
 - 接口文档：[docs/video.md](https://haryai.com/docs/video.md)、[docs/image.md](https://haryai.com/docs/image.md)
 
-MIT 许可。价格截至 2026-12-03。
+MIT 许可。价格截至 2026-12-04。
