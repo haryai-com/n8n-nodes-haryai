@@ -38,7 +38,7 @@ Create a **HaryAI API** credential with your key from the [HaryAI account page](
 No extra node: n8n's own **OpenAI Chat Model** works with HaryAI.
 
 1. Create an **OpenAI** credential: API Key is your HaryAI key, **Base URL** is `https://api.haryai.com/v1`. Its test reads the model list, which is free.
-2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash (`deepseek-flash`), DeepSeek V4 Pro (`deepseek-v4-pro`) or MiniMax M4 (`MiniMax-M4`). The list shows every HaryAI model; only these chat models answer there.
+2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash (`deepseek-flash`), DeepSeek V4 Pro (`deepseek-v4-pro`), MiniMax M4 (`MiniMax-M4`), Claude Opus 5.5 (`claude-opus-5-5`), Claude Fable 5.2 (`claude-fable-5-2`), Claude Sonnet 5.5 (`claude-sonnet-5-5`) or Claude Haiku 5.5 (`claude-haiku-5-5`). The list shows every HaryAI model; only these chat models answer there.
 3. Under **Options**, set **Maximum Number of Tokens** to 4096 or more. DeepSeek thinks before it answers, and a small limit can leave the answer empty.
 
 Example: [an AI Agent writes the prompt, HaryAI makes the video](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json) (Seedance 2.5 Flash, 480p). Import it, then pick your two credentials.
@@ -66,4 +66,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api): Nano Banana 2.1 and 2 through the OpenAI images API or Gemini's own format
 - API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md)
 
-MIT. Prices as of 2026-12-04.
+MIT. Prices as of 2026-12-05.
