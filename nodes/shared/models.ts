@@ -9,7 +9,8 @@ export interface VideoModel {
 	resolutions: string[];
 	minSeconds: number;
 	maxSeconds: number;
-	references: { image: number; video: number; audio: number };
+	/** seconds: a reference video or audio runs 2 s up to this, each kind together at most this. */
+	references: { image: number; video: number; audio: number; seconds: number };
 	draft: boolean;
 }
 
@@ -39,7 +40,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"references": {
 			"image": 30,
 			"video": 10,
-			"audio": 10
+			"audio": 10,
+			"seconds": 30
 		},
 		"draft": true
 	},
@@ -58,7 +60,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"references": {
 			"image": 30,
 			"video": 10,
-			"audio": 10
+			"audio": 10,
+			"seconds": 30
 		},
 		"draft": true
 	},
@@ -76,7 +79,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"references": {
 			"image": 10,
 			"video": 5,
-			"audio": 5
+			"audio": 5,
+			"seconds": 30
 		},
 		"draft": false
 	},
@@ -94,7 +98,124 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"references": {
 			"image": 10,
 			"video": 5,
-			"audio": 5
+			"audio": 5,
+			"seconds": 30
+		},
+		"draft": false
+	},
+	{
+		"value": "doubao-seedance-2-0-260128",
+		"id": "doubao-seedance-2-0-260128",
+		"name": "Seedance 2.0",
+		"description": "The previous generation's finished videos, up to 1080p, 4 to 15 seconds.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
+		},
+		"draft": false
+	},
+	{
+		"value": "dreamina-seedance-2-0-260128",
+		"id": "dreamina-seedance-2-0-260128",
+		"name": "Seedance 2.0 Unlock",
+		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
+		},
+		"draft": false
+	},
+	{
+		"value": "doubao-seedance-2-0-fast-260128",
+		"id": "doubao-seedance-2-0-fast-260128",
+		"name": "Seedance 2.0 Fast",
+		"description": "Cheaper previews close to the final look; 480p or 720p, 4 to 15 seconds.",
+		"resolutions": [
+			"480p",
+			"720p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
+		},
+		"draft": false
+	},
+	{
+		"value": "dreamina-seedance-2-0-fast-260128",
+		"id": "dreamina-seedance-2-0-fast-260128",
+		"name": "Seedance 2.0 Fast Unlock",
+		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"resolutions": [
+			"480p",
+			"720p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
+		},
+		"draft": false
+	},
+	{
+		"value": "doubao-seedance-2-0-mini-260615",
+		"id": "doubao-seedance-2-0-mini-260615",
+		"name": "Seedance 2.0 mini",
+		"description": "The cheapest Seedance, for drafts and volume where cost matters more than quality; 480p or 720p, 4 to 15 seconds.",
+		"resolutions": [
+			"480p",
+			"720p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
+		},
+		"draft": false
+	},
+	{
+		"value": "dreamina-seedance-2-0-mini-260615",
+		"id": "dreamina-seedance-2-0-mini-260615",
+		"name": "Seedance 2.0 mini Unlock",
+		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"resolutions": [
+			"480p",
+			"720p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 15,
+		"references": {
+			"image": 9,
+			"video": 3,
+			"audio": 3,
+			"seconds": 15
 		},
 		"draft": false
 	}

@@ -167,7 +167,7 @@ export const videoProperties: INodeProperties[] = [
 		options: [
 			{ name: '480p', value: '480p' },
 			{ name: '720p', value: '720p' },
-			{ name: '1080p (Seedance 2.5 Only)', value: '1080p' },
+			{ name: '1080p', value: '1080p' },
 		],
 		default: '720p',
 		displayOptions: making,
@@ -249,7 +249,7 @@ export const videoProperties: INodeProperties[] = [
 		placeholder: 'Add Video or Audio',
 		default: {},
 		description:
-			'Public URLs. Videos (mp4 or mov, 480p or more) and audio (mp3 or wav) run 2 to 30 s each, videos 30 s together. Not together with a first or last frame.',
+			'Public URLs. Videos (mp4 or mov, 480p or more) and audio (mp3 or wav) run 2 to 30 s each and 30 s together (15 s on Seedance 2.0). Not together with a first or last frame.',
 		displayOptions: making,
 		options: [
 			{

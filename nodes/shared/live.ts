@@ -31,7 +31,7 @@ export function videoModel(card: IDataObject): VideoModel {
 		resolutions: (card.resolutions as string[]) ?? known?.resolutions ?? [],
 		minSeconds: (seconds.min as number) ?? known?.minSeconds ?? 4,
 		maxSeconds: (seconds.max as number) ?? known?.maxSeconds ?? 15,
-		references: (card.references as VideoModel['references']) ?? known?.references ?? { image: 0, video: 0, audio: 0 },
+		references: (card.references as VideoModel['references']) ?? known?.references ?? { image: 0, video: 0, audio: 0, seconds: 30 },
 		draft: (card.draft as boolean) ?? known?.draft ?? false,
 	};
 }
