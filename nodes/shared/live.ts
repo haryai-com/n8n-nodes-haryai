@@ -33,6 +33,7 @@ export function videoModel(card: IDataObject): VideoModel {
 		maxSeconds: (seconds.max as number) ?? known?.maxSeconds ?? 15,
 		references: (card.references as VideoModel['references']) ?? known?.references ?? { image: 0, video: 0, audio: 0, seconds: 30 },
 		draft: (card.draft as boolean) ?? known?.draft ?? false,
+		api: (card.api as string) ?? known?.api ?? 'ark',
 	};
 }
 

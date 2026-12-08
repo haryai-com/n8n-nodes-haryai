@@ -16,20 +16,51 @@ import { findModel, videoOptions } from '../shared/live';
 const MAX_SECONDS = Math.max(...VIDEO_MODELS.map((m) => m.maxSeconds));
 const DRAFT_MODELS = VIDEO_MODELS.filter((m) => m.draft);
 
+/** A call to ModelArk's task API (Seedance), or with `dashscope` to
+ *  Alibaba's (HappyWan) at /api/v1 beside it. */
 async function api(
 	this: IExecuteFunctions,
 	method: IHttpRequestMethods,
 	path: string,
 	body?: IDataObject,
+	dashscope = false,
 ): Promise<IDataObject> {
 	const credentials = await this.getCredentials('haryAiApi');
 	const baseURL = ((credentials.baseUrl as string) || 'https://api.haryai.com/api/v3').replace(/\/$/, '');
+	const url = dashscope ? `${baseURL.replace(/\/api\/v3$/, '')}/api/v1${path}` : `${baseURL}${path}`;
 	return (await this.helpers.httpRequestWithAuthentication.call(this, 'haryAiApi', {
 		method,
-		url: `${baseURL}${path}`,
+		url,
 		body,
 		json: true,
+		...(dashscope && method === 'POST' ? { headers: { 'X-DashScope-Async': 'enable' } } : {}),
 	})) as IDataObject;
+}
+
+/** A DashScope task (HappyWan) in ModelArk's shape, with Alibaba's reply kept as `dashscope`. */
+function fromDashScope(reply: IDataObject): IDataObject {
+	const out = (reply.output ?? {}) as IDataObject;
+	const states: Record<string, string> = { SUCCEEDED: 'succeeded', FAILED: 'failed', CANCELED: 'failed', UNKNOWN: 'failed', PENDING: 'queued', RUNNING: 'running' };
+	return {
+		id: out.task_id,
+		status: states[out.task_status as string] ?? 'running',
+		content: { video_url: out.video_url, ...(out.last_frame_url ? { last_frame_url: out.last_frame_url } : {}) },
+		...(out.code || out.message ? { error: { code: out.code, message: out.message } } : {}),
+		...(reply.usage ? { usage: reply.usage } : {}),
+		dashscope: reply,
+	};
+}
+
+/** A task by id: ModelArk's API answers Seedance tasks; it 404s on HappyWan's, which DashScope's answers. */
+async function getTask(this: IExecuteFunctions, id: string, dashscope?: boolean): Promise<IDataObject> {
+	if (dashscope) return fromDashScope(await api.call(this, 'GET', `/tasks/${id}`, undefined, true));
+	try {
+		return await api.call(this, 'GET', `/contents/generations/tasks/${id}`);
+	} catch (error) {
+		const status = (error as { httpCode?: string; response?: { status?: number } }).httpCode ?? (error as { response?: { status?: number } }).response?.status;
+		if (dashscope === false || String(status) !== '404') throw new NodeApiError(this.getNode(), error as JsonObject);
+		return fromDashScope(await api.call(this, 'GET', `/tasks/${id}`, undefined, true));
+	}
 }
 
 async function modelOf(this: IExecuteFunctions, value: string, i: number, cache: { cards?: IDataObject[] }): Promise<VideoModel> {
@@ -40,20 +71,20 @@ async function modelOf(this: IExecuteFunctions, value: string, i: number, cache:
 
 
 /** Poll a task every 10 s until it ends; failed and moderated tasks are refunded in full. */
-async function waitFor(this: IExecuteFunctions, id: string, i: number): Promise<IDataObject> {
+async function waitFor(this: IExecuteFunctions, id: string, i: number, dashscope = false): Promise<IDataObject> {
 	const deadline = Date.now() + (this.getNodeParameter('maxWait', i) as number) * 60_000;
 	for (;;) {
 		await sleep(10_000);
 		let task: IDataObject;
 		try {
-			task = await api.call(this, 'GET', `/contents/generations/tasks/${id}`);
+			task = await getTask.call(this, id, dashscope);
 		} catch (error) {
 			if (Date.now() > deadline) throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			continue; // a dropped connection; the task keeps running
 		}
 		if (task.status === 'succeeded') return task;
 		if (task.status === 'failed') {
-			throw new NodeOperationError(this.getNode(), `Seedance task ${id} failed: ${JSON.stringify(task.error)}`, {
+			throw new NodeOperationError(this.getNode(), `Video task ${id} failed: ${JSON.stringify(task.error)}`, {
 				itemIndex: i,
 				description: 'The balance hold is refunded. Change the prompt or images and run again.',
 			});
@@ -68,8 +99,8 @@ async function waitFor(this: IExecuteFunctions, id: string, i: number): Promise<
 }
 
 /** The finished task, with the video (and the last frame, if asked for) as binary data. */
-async function finished(this: IExecuteFunctions, id: string, i: number): Promise<INodeExecutionData> {
-	const task = await waitFor.call(this, id, i);
+async function finished(this: IExecuteFunctions, id: string, i: number, dashscope = false): Promise<INodeExecutionData> {
+	const task = await waitFor.call(this, id, i, dashscope);
 	const item: INodeExecutionData = { json: task, pairedItem: i };
 	if (this.getNodeParameter('download', i) as boolean) {
 		// The links need no key and expire after 24 hours.
@@ -324,7 +355,7 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 
 			if (operation === 'get') {
 				const id = this.getNodeParameter('taskId', i) as string;
-				out.push({ json: await api.call(this, 'GET', `/contents/generations/tasks/${id}`), pairedItem: i });
+				out.push({ json: await getTask.call(this, id), pairedItem: i });
 				continue;
 			}
 
@@ -368,6 +399,37 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 			const audio = media.filter((m) => m.type === 'audio');
 			if (images.length > (frames ? 2 : maxImages) || videos.length > maxVideos || audio.length > maxAudio) {
 				throw new NodeOperationError(this.getNode(), `${model.name} takes up to ${maxImages} reference images, ${maxVideos} videos and ${maxAudio} audio clips (or a first and last frame)`, { itemIndex: i });
+			}
+
+			if (model.api === 'dashscope') {
+				// Alibaba's own format (HappyWan): media in input, settings in parameters.
+				const ds = {
+					model: model.id,
+					input: {
+						prompt: this.getNodeParameter('prompt', i) as string,
+						media: [
+							...images.map((im) => ({ type: im.role, url: im.url })),
+							...videos.map((m) => ({ type: 'reference_video', url: m.url })),
+							...audio.map((m) => ({ type: 'reference_audio', url: m.url })),
+						],
+					},
+					parameters: {
+						duration,
+						resolution: resolution.toUpperCase(),
+						ratio: frames ? 'adaptive' : (this.getNodeParameter('ratio', i) as string),
+						audio: this.getNodeParameter('generateAudio', i) as boolean,
+						...(lastFrame ? { return_last_frame: true } : {}),
+					},
+				};
+				if (!(ds.input.media as unknown[]).length) delete (ds.input as IDataObject).media;
+				const sent = await api.call(this, 'POST', '/services/aigc/video-generation/video-synthesis', ds as unknown as IDataObject, true);
+				const taskId = (sent.output as IDataObject)?.task_id as string;
+				if (operation === 'submit') {
+					out.push({ json: { id: taskId, ...sent }, pairedItem: i });
+					continue;
+				}
+				out.push(await finished.call(this, taskId, i, true));
+				continue;
 			}
 
 			// Always send duration: without it the longest clip is held from the balance.

@@ -12,6 +12,8 @@ export interface VideoModel {
 	/** seconds: a reference video or audio runs 2 s up to this, each kind together at most this. */
 	references: { image: number; video: number; audio: number; seconds: number };
 	draft: boolean;
+	/** "ark": ModelArk's tasks at /api/v3 (Seedance); "dashscope": Alibaba's at /api/v1 (HappyWan). */
+	api: string;
 }
 
 export interface ImageModel {
@@ -43,7 +45,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 10,
 			"seconds": 30
 		},
-		"draft": true
+		"draft": true,
+		"api": "ark"
 	},
 	{
 		"value": "fullUnlock",
@@ -63,7 +66,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 10,
 			"seconds": 30
 		},
-		"draft": true
+		"draft": true,
+		"api": "ark"
 	},
 	{
 		"value": "flash",
@@ -82,7 +86,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 5,
 			"seconds": 30
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "flashUnlock",
@@ -101,7 +106,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 5,
 			"seconds": 30
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "doubao-seedance-2-0-260128",
@@ -121,7 +127,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "dreamina-seedance-2-0-260128",
@@ -141,7 +148,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "doubao-seedance-2-0-fast-260128",
@@ -160,7 +168,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "dreamina-seedance-2-0-fast-260128",
@@ -179,7 +188,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "doubao-seedance-2-0-mini-260615",
@@ -198,7 +208,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
 	},
 	{
 		"value": "dreamina-seedance-2-0-mini-260615",
@@ -217,7 +228,29 @@ export const VIDEO_MODELS: VideoModel[] = [
 			"audio": 3,
 			"seconds": 15
 		},
-		"draft": false
+		"draft": false,
+		"api": "ark"
+	},
+	{
+		"value": "happywan",
+		"id": "happywan",
+		"name": "HappyWan",
+		"description": "Long takes up to 45 seconds with sound, from text, images, a first and last frame or reference videos; also edits or extends a video.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 2,
+		"maxSeconds": 45,
+		"references": {
+			"image": 50,
+			"video": 10,
+			"audio": 10,
+			"seconds": 45
+		},
+		"draft": false,
+		"api": "dashscope"
 	}
 ];
 
