@@ -28,7 +28,7 @@ export class HaryAi implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
-		description: 'Make videos with Seedance and images with Seedream and Nano Banana through HaryAI',
+		description: 'Make videos with Seedance and images with Seedream, Nano Banana and GPT-Image through HaryAI',
 		defaults: { name: 'HaryAI' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
