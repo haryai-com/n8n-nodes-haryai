@@ -52,7 +52,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"value": "fullUnlock",
 		"id": "dreamina-seedance-2-5-260628",
 		"name": "Seedance 2.5 Unlock",
-		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"480p",
 			"720p",
@@ -93,7 +93,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"value": "flashUnlock",
 		"id": "dreamina-seedance-2-5-flash-261115",
 		"name": "Seedance 2.5 Flash Unlock",
-		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"480p",
 			"720p"
@@ -134,7 +134,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"value": "dreamina-seedance-2-0-260128",
 		"id": "dreamina-seedance-2-0-260128",
 		"name": "Seedance 2.0 Unlock",
-		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"480p",
 			"720p",
@@ -175,7 +175,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"value": "dreamina-seedance-2-0-fast-260128",
 		"id": "dreamina-seedance-2-0-fast-260128",
 		"name": "Seedance 2.0 Fast Unlock",
-		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"480p",
 			"720p"
@@ -215,7 +215,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"value": "dreamina-seedance-2-0-mini-260615",
 		"id": "dreamina-seedance-2-0-mini-260615",
 		"name": "Seedance 2.0 mini Unlock",
-		"description": "The same model with fewer content limits (for example real people's faces), at a smaller discount.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"480p",
 			"720p"
