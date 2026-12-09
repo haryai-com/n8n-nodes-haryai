@@ -24,6 +24,22 @@ function seedreamSize(ratio: string, size: string): string {
 	return `${r16(w)}x${r16((w * rh) / rw)}`;
 }
 
+/** GPT-Image (dialect "openai", OpenAI's own Images API): about 1024², 2048²
+ *  or 3840x2160 in area, no side over 3840, multiples of 16. */
+const OPENAI_PIXELS: Record<string, number> = { '1K': 1024 * 1024, '2K': 2048 * 2048, '4K': 3840 * 2160 };
+function openaiSize(ratio: string, size: string): string {
+	const [rw, rh] = ratio.split(':').map(Number);
+	let w = Math.sqrt(((OPENAI_PIXELS[size] ?? OPENAI_PIXELS['1K']) * rw) / rh);
+	let h = (w * rh) / rw;
+	const over = Math.max(w, h) / 3840;
+	if (over > 1) {
+		w /= over;
+		h /= over;
+	}
+	const r16 = (x: number) => Math.max(16, Math.floor(x / 16) * 16);
+	return `${r16(w)}x${r16(h)}`;
+}
+
 function mimeOf(data: Buffer): string {
 	if (data[0] === 0x89 && data[1] === 0x50) return 'image/png';
 	if (data[0] === 0xff && data[1] === 0xd8) return 'image/jpeg';
@@ -90,8 +106,8 @@ export const imageProperties: INodeProperties[] = [
 		type: 'number',
 		typeOptions: { minValue: 1, maxValue: 4 },
 		default: 1,
-		description: 'Seedream only; Nano Banana makes one image',
-		displayOptions: { show: { model: IMAGE_MODELS.filter((m) => m.dialect === 'size').map((m) => m.value) } },
+		description: 'Seedream and GPT-Image; Nano Banana makes one image',
+		displayOptions: { show: { model: IMAGE_MODELS.filter((m) => m.dialect === 'size' || m.dialect === 'openai').map((m) => m.value) } },
 	},
 	{
 		displayName: 'Reference Images',
@@ -156,19 +172,35 @@ export async function executeImage(this: IExecuteFunctions): Promise<INodeExecut
 						...(refs.length ? { image: refs } : {}),
 					},
 				})) as IDataObject;
+			} else if (model.dialect === 'openai' && !refs.length) {
+				// GPT-Image: OpenAI's Images API, pixels and quality (high: the quality its price is quoted at).
+				reply = (await this.helpers.httpRequestWithAuthentication.call(this, 'haryAiApi', {
+					method: 'POST',
+					url: `${origin}/v1/images/generations`,
+					json: true,
+					body: { model: model.id, prompt, n: this.getNodeParameter('count', i, 1) as number, size: openaiSize(ratio, size), quality: 'high' },
+				})) as IDataObject;
 			} else if (refs.length) {
-				// Nano Banana edits take uploaded files (multipart), as OpenAI's /images/edits.
+				// Edits take uploaded files (multipart), as OpenAI's /images/edits:
+				// Nano Banana's fields and "image", GPT-Image's own fields and "image[]".
+				const gpt = model.dialect === 'openai';
 				const boundary = `haryai${Date.now().toString(16)}`;
 				const parts: Buffer[] = [];
 				const field = (name: string, value: string) =>
 					parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`));
 				field('model', model.id);
 				field('prompt', prompt);
-				field('aspect_ratio', ratio);
-				field('image_size', size);
+				if (gpt) {
+					field('size', openaiSize(ratio, size));
+					field('quality', 'high');
+					field('n', String(this.getNodeParameter('count', i, 1) as number));
+				} else {
+					field('aspect_ratio', ratio);
+					field('image_size', size);
+				}
 				for (const [k, url] of refs.entries()) {
 					const data = await referenceBytes.call(this, url);
-					parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="ref-${k}"\r\nContent-Type: ${mimeOf(data)}\r\n\r\n`));
+					parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${gpt ? 'image[]' : 'image'}"; filename="ref-${k}"\r\nContent-Type: ${mimeOf(data)}\r\n\r\n`));
 					parts.push(data, Buffer.from('\r\n'));
 				}
 				parts.push(Buffer.from(`--${boundary}--\r\n`));

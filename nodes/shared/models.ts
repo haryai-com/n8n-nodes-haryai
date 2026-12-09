@@ -290,5 +290,29 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"4K"
 		],
 		"dialect": "aspect"
+	},
+	{
+		"value": "gpt-image-2.6-sunburst",
+		"id": "gpt-image-2.6-sunburst",
+		"name": "GPT-Image 2.6 Sunburst",
+		"description": "Detailed, realistic pictures and edits that must keep the rest of the image the same; up to 4K.",
+		"sizes": [
+			"1K",
+			"2K",
+			"4K"
+		],
+		"dialect": "openai"
+	},
+	{
+		"value": "gpt-image-2.6-flare",
+		"id": "gpt-image-2.6-flare",
+		"name": "GPT-Image 2.6 Flare",
+		"description": "Fast GPT images for trying ideas and quick edits; Sunburst for the final picture.",
+		"sizes": [
+			"1K",
+			"2K",
+			"4K"
+		],
+		"dialect": "openai"
 	}
 ];
