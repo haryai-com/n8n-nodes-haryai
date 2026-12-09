@@ -268,10 +268,22 @@ export const IMAGE_MODELS: ImageModel[] = [
 		"dialect": "size"
 	},
 	{
+		"value": "gemini-nano-banana-3",
+		"id": "gemini-nano-banana-3",
+		"name": "Nano Banana 3",
+		"description": "Images with readable text in any language (posters, cards, UI, logos, icons), editing an existing image or a logo into a new one, and 4K.",
+		"sizes": [
+			"1K",
+			"2K",
+			"4K"
+		],
+		"dialect": "aspect"
+	},
+	{
 		"value": "nanoBanana21",
 		"id": "gemini-nano-banana-2.1",
 		"name": "Nano Banana 2.1",
-		"description": "Images with readable text (cards, posters, UI, logos, icons), editing an existing image, and 4K.",
+		"description": "The previous Nano Banana, at the same price. Use Nano Banana 3 unless the user asks for 2.1.",
 		"sizes": [
 			"1K",
 			"2K",
@@ -283,7 +295,7 @@ export const IMAGE_MODELS: ImageModel[] = [
 		"value": "nanoBanana2",
 		"id": "gemini-3.1-flash-image",
 		"name": "Nano Banana 2",
-		"description": "The previous Nano Banana. Use Nano Banana 2.1 unless the user asks for 2.",
+		"description": "An older Nano Banana. Use Nano Banana 3 unless the user asks for 2.",
 		"sizes": [
 			"1K",
 			"2K",
