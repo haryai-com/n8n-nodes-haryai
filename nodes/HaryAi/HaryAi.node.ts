@@ -7,6 +7,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
 
+import { audioLoadOptions, audioProperties, executeAudio } from './audio';
 import { executeImage, imageLoadOptions, imageProperties } from './image';
 import { executeVideo, videoLoadOptions, videoProperties } from './video';
 
@@ -19,7 +20,8 @@ function forResource(resource: string, properties: INodeProperties[]): INodeProp
 }
 
 /** One node, as n8n's verification asks (one regular node per package):
- *  Video (Seedance) and Image (Seedream, Nano Banana) are its resources. */
+ *  Video (Seedance), Image (Seedream, Nano Banana, GPT-Image) and Audio (Seed
+ *  Audio) are its resources. */
 export class HaryAi implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'HaryAI',
@@ -28,7 +30,7 @@ export class HaryAi implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
-		description: 'Make videos with Seedance and images with Seedream, Nano Banana and GPT-Image through HaryAI',
+		description: 'Make videos with Seedance, images with Seedream, Nano Banana and GPT-Image, and audio with Seed Audio through HaryAI',
 		defaults: { name: 'HaryAI' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
@@ -43,20 +45,23 @@ export class HaryAi implements INodeType {
 				options: [
 					{ name: 'Video', value: 'video' },
 					{ name: 'Image', value: 'image' },
+					{ name: 'Audio', value: 'audio' },
 				],
 				default: 'video',
 			},
 			...forResource('video', videoProperties),
 			...forResource('image', imageProperties),
+			...forResource('audio', audioProperties),
 		],
 	};
 
 	methods = {
-		loadOptions: { ...videoLoadOptions, ...imageLoadOptions },
+		loadOptions: { ...videoLoadOptions, ...imageLoadOptions, ...audioLoadOptions },
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const resource = this.getNodeParameter('resource', 0) as string;
+		if (resource === 'audio') return executeAudio.call(this);
 		return resource === 'image' ? executeImage.call(this) : executeVideo.call(this);
 	}
 }

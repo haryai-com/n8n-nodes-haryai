@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
 
-import { IMAGE_MODELS, VIDEO_MODELS, type ImageModel, type VideoModel } from './models';
+import { AUDIO_MODELS, IMAGE_MODELS, VIDEO_MODELS, type AudioModel, type ImageModel, type VideoModel } from './models';
 
 type Context = IExecuteFunctions | ILoadOptionsFunctions;
 
@@ -50,10 +50,29 @@ export function imageModel(card: IDataObject): ImageModel {
 	};
 }
 
-const option = (m: VideoModel | ImageModel): INodePropertyOptions => ({ name: m.name, value: m.value, description: m.description });
+/** An audio model: the card's name, limits and best use over the generated
+ *  list's; tracks and dubbing languages come from the list (the cards don't
+ *  carry them), else Seed Audio's. */
+export function audioModel(card: IDataObject): AudioModel {
+	const id = card.id as string;
+	const known = AUDIO_MODELS.find((m) => m.id === id) ?? AUDIO_MODELS[0];
+	const seconds = (card.seconds ?? {}) as IDataObject;
+	return {
+		value: id,
+		id,
+		name: (card.name as string) ?? known?.name ?? id,
+		description: (card.bestFor as string) ?? known?.description ?? '',
+		maxSeconds: (seconds.max as number) ?? known?.maxSeconds ?? 360,
+		references: (card.references as AudioModel['references']) ?? known?.references ?? { audio: 6, image: 1, video: 1 },
+		tracks: known?.tracks ?? 6,
+		dubbing: known?.dubbing ?? [],
+	};
+}
+
+const option = (m: VideoModel | ImageModel | AudioModel): INodePropertyOptions => ({ name: m.name, value: m.value, description: m.description });
 
 /** The generated list's models first, in its order; then any others by name. */
-function ordered<T extends VideoModel | ImageModel>(models: T[], known: Array<VideoModel | ImageModel>): T[] {
+function ordered<T extends VideoModel | ImageModel | AudioModel>(models: T[], known: Array<VideoModel | ImageModel | AudioModel>): T[] {
 	const rank = (m: T) => {
 		const k = known.findIndex((x) => x.id === m.id);
 		return k < 0 ? known.length : k;
@@ -68,6 +87,27 @@ export async function videoOptions(this: ILoadOptionsFunctions, draftOnly: boole
 
 export async function imageOptions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 	return ordered((await keyModels.call(this)).filter((c) => c.kind === 'image').map(imageModel), IMAGE_MODELS).map(option);
+}
+
+export async function audioOptions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	return ordered((await keyModels.call(this)).filter((c) => c.kind === 'audio').map(audioModel), AUDIO_MODELS).map(option);
+}
+
+/** An audio model by option value: the key's card when it lists it, else the
+ *  generated list. */
+export async function findAudioModel(
+	this: IExecuteFunctions,
+	value: string,
+	cache: { cards?: IDataObject[] },
+): Promise<AudioModel | undefined> {
+	try {
+		cache.cards ??= await keyModels.call(this);
+	} catch {
+		cache.cards = [];
+	}
+	const card = cache.cards.find((c) => c.id === value && c.kind === 'audio');
+	if (card) return audioModel(card);
+	return AUDIO_MODELS.find((m) => m.value === value || m.id === value);
 }
 
 /** The model an option value names: the key's card when the key lists it (a

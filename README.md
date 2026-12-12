@@ -1,10 +1,10 @@
-# n8n-nodes-haryai: Seedance 2.5, Seedream, Nano Banana and DeepSeek in n8n
+# n8n-nodes-haryai: Seedance 2.5, Seedream, Nano Banana, Seed Audio and DeepSeek in n8n
 
 [中文](README.zh-CN.md)
 
-An n8n community node for ByteDance's Seedance 2.5 video and for Seedream 5.5 and Nano Banana images, through [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). DeepSeek runs in n8n's own AI Agent through HaryAI (see below). Seedance 2.5 costs 12% less than BytePlus's official price, Seedream 20% less, Nano Banana 50% less and DeepSeek 55% less. No BytePlus, Google or DeepSeek account needed.
+An n8n community node for ByteDance's Seedance 2.5 video, Seedream 5.5 and Nano Banana images, and Seed Audio 1.5 (speech, sound and music, dubbing, track splitting), through [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai). DeepSeek runs in n8n's own AI Agent through HaryAI (see below). Seedance 2.5 costs 12% less than BytePlus's official price, Seedream 20% less, Nano Banana 50% less, Seed Audio 8% less and DeepSeek 55% less. No BytePlus, Google or DeepSeek account needed.
 
-One node, **HaryAI**, with two resources.
+One node, **HaryAI**, with three resources.
 
 **Video** (Seedance):
 
@@ -20,6 +20,14 @@ One node, **HaryAI**, with two resources.
 - Seedream 5.5, Nano Banana 2.1 and Nano Banana 2: text to image, or follow or edit up to 14 reference images (URLs or data URIs)
 - returns the images as binary data (`data`, `data_1`, …)
 - usable as a tool by the n8n AI Agent
+
+**Audio** (Seed Audio):
+
+- **Generate Audio**: speech, sound effects and music in one track from a prompt, with your own voices (wav or mp3), preset voices, or the sound for one image or a video (the video comes back with it)
+- **Dub Video**: a Chinese or English video dubbed into one of 30 languages, the background kept, with subtitles in both languages
+- **Separate Audio**: splits audio into up to 6 tracks (voices, sound effects, music, or kinds together)
+- files go in as the name of a binary property of the input item, or an https URL; the audio comes back as binary data (`data`, `data_1`, …), a video as `video`, subtitles as SRT text
+- a request answers when it's done: ten seconds to a few minutes, a dubbing about as long as the video
 
 ## Install
 
@@ -56,7 +64,7 @@ For image to video, add an image with role First Frame and an image URL (or a da
 
 ## Cost
 
-From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedance 2.5 Flash at 480p $0.059. Images: Seedream 5.5 1K $0.016, Nano Banana 2.1 1K $0.0168. A failed or moderated request is not charged. All prices: [pricing](https://haryai.com/en/pricing?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai).
+From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedance 2.5 Flash at 480p $0.059. Images: Seedream 5.5 1K $0.016, Nano Banana 2.1 1K $0.0168. Audio per minute of output: speech and sound $0.139, the sound for a video $0.832, dubbing $0.554, each split track $0.048. A failed or moderated request is not charged. All prices: [pricing](https://haryai.com/en/pricing?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai).
 
 ## Related
 
@@ -64,6 +72,7 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [comfyui-haryai](https://github.com/haryai-com/comfyui-haryai): video, images and DeepSeek in ComfyUI
 - [seedance-skill](https://github.com/haryai-com/seedance-skill): Seedance 2.5 as a Claude Code and Codex skill
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api): Nano Banana 2.1 and 2 through the OpenAI images API or Gemini's own format
-- API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md)
+- [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill): Seed Audio in Claude Code and Codex
+- API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md), [docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT. Prices as of 2026-12-11.
+MIT. Prices as of 2026-12-12.

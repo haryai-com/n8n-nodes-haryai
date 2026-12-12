@@ -26,6 +26,22 @@ export interface ImageModel {
 	dialect: string;
 }
 
+/** Seed Audio: ModelArk's synchronous POST /api/v3/contents/generations. */
+export interface AudioModel {
+	value: string;
+	id: string;
+	name: string;
+	description: string;
+	/** The longest output, seconds. */
+	maxSeconds: number;
+	/** Reference voices, images and videos one request takes. */
+	references: { audio: number; image: number; video: number };
+	/** The most tracks one separation returns. */
+	tracks: number;
+	/** The languages a video can be dubbed into (dubbing_config.target_language). */
+	dubbing: string[];
+}
+
 export const VIDEO_MODELS: VideoModel[] = [
 	{
 		"value": "full",
@@ -326,5 +342,98 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"4K"
 		],
 		"dialect": "openai"
+	}
+];
+
+export const AUDIO_MODELS: AudioModel[] = [
+	{
+		"value": "doubao-seed-audio-1-5-261128",
+		"id": "doubao-seed-audio-1-5-261128",
+		"name": "Seed Audio 1.5",
+		"description": "Speech, sound effects and music in one track from a prompt, a voice, an image or a video; also dubs a video into 30 languages or splits audio into tracks.",
+		"maxSeconds": 360,
+		"references": {
+			"audio": 6,
+			"image": 1,
+			"video": 1
+		},
+		"tracks": 6,
+		"dubbing": [
+			"zh",
+			"en",
+			"ja",
+			"ko",
+			"de",
+			"fr",
+			"pt-BR",
+			"pt-PT",
+			"es-ES",
+			"es-MX",
+			"it",
+			"ru",
+			"nl",
+			"pl",
+			"tr",
+			"sv",
+			"ar",
+			"th",
+			"id",
+			"vi",
+			"ms",
+			"fil",
+			"fi",
+			"da",
+			"no",
+			"cs",
+			"hu",
+			"el",
+			"ro",
+			"hi"
+		]
+	},
+	{
+		"value": "dola-seed-audio-1-5-261128",
+		"id": "dola-seed-audio-1-5-261128",
+		"name": "Seed Audio 1.5 Unlock",
+		"description": "The same model with fewer content limits; it fetches your files and stores its output outside mainland China.",
+		"maxSeconds": 360,
+		"references": {
+			"audio": 6,
+			"image": 1,
+			"video": 1
+		},
+		"tracks": 6,
+		"dubbing": [
+			"zh",
+			"en",
+			"ja",
+			"ko",
+			"de",
+			"fr",
+			"pt-BR",
+			"pt-PT",
+			"es-ES",
+			"es-MX",
+			"it",
+			"ru",
+			"nl",
+			"pl",
+			"tr",
+			"sv",
+			"ar",
+			"th",
+			"id",
+			"vi",
+			"ms",
+			"fil",
+			"fi",
+			"da",
+			"no",
+			"cs",
+			"hu",
+			"el",
+			"ro",
+			"hi"
+		]
 	}
 ];
