@@ -64,7 +64,7 @@ Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 
 ## 费用
 
-从 HaryAI 余额扣费。视频按秒：Seedance 2.5 720p 每秒 $0.203，Seedance 2.5 Flash 480p 每秒 $0.059。图片：Seedream 5.5 1K 每张 $0.016，Nano Banana 2.1 1K 每张 $0.0168。音频按生成的分钟数：配音和音效每分钟 $0.139，给视频配声音 $0.832，翻译配音 $0.554，音轨分离每条音轨 $0.048。失败或审核没过的请求不扣费。全部价格见 [价格页](https://haryai.com/zh/pricing?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai)。
+从 HaryAI 余额扣费。视频按秒：Seedance 2.5 720p 每秒 $0.203，Seedance 2.5 Flash 480p 每秒 $0.059。图片：Seedream 5.5 1K 每张 $0.016，Nano Banana 2.1 1K 每张 $0.0168。音频按生成的分钟数：生成语音和音效每分钟 $0.139，给视频配声音 $0.832，翻译配音 $0.554，音轨分离每条音轨 $0.048。失败或审核没过的请求不扣费。全部价格见 [价格页](https://haryai.com/zh/pricing?utm_source=github&utm_medium=readme&utm_campaign=n8n-nodes-haryai)。
 
 ## 相关
 

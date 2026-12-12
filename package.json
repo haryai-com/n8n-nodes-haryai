@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-haryai",
 	"version": "0.7.0",
-	"description": "n8n nodes for HaryAI: Seedance 2.5 video (text to video, first and last frame, reference images, videos and audio, sound, draft mode, last frame out) Seedream, Nano Banana and GPT-Image images (text to image, reference images, edits), and Seed Audio (speech, sound and music, dubbing a video into 30 languages, track separation). DeepSeek works in the AI Agent through n8n's OpenAI Chat Model.",
+	"description": "n8n nodes for HaryAI: Seedance 2.5 video (text to video, first and last frame, reference images, videos and audio, sound, draft mode, last frame out), Seedream, Nano Banana and GPT-Image images (text to image, reference images, edits), and Seed Audio (speech, sound and music, dubbing a video into 30 languages, track separation). DeepSeek works in the AI Agent through n8n's OpenAI Chat Model.",
 	"license": "MIT",
 	"homepage": "https://github.com/haryai-com/n8n-nodes-haryai",
 	"keywords": [
