@@ -46,7 +46,7 @@ cd ~/.n8n/nodes && npm install n8n-nodes-haryai
 不用另装节点，n8n 自带的 **OpenAI Chat Model** 就能接 HaryAI。
 
 1. 新建一个 **OpenAI** 凭证：API Key 填写你的 HaryAI key，**Base URL** 填写 `https://api.haryai.com/v1`。测试凭证时读取的是模型列表，不扣费。
-2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash (`deepseek-flash`)、DeepSeek V4 Pro (`deepseek-v4-pro`)、MiniMax M4 (`MiniMax-M4`)、Claude Opus 5.5 (`claude-opus-5-5`)、Claude Fable 5.2 (`claude-fable-5-2`)、Claude Sonnet 5.5 (`claude-sonnet-5-5`)、Claude Haiku 5.5 (`claude-haiku-5-5`)、GPT-6.2 Sol (`gpt-6.2-sol`)、GPT-6.2 Astra (`gpt-6.2-astra`)、GPT-6.1 Terra (`gpt-6.1-terra`) 或 GPT-6 Luna (`gpt-6-luna`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
+2. 在 **AI Agent** 下面添加 **OpenAI Chat Model**，选这个凭证。**Model** 选 DeepSeek V4.1 Flash 1017 (`deepseek-flash`)、DeepSeek V4 Pro (`deepseek-v4-pro`)、DeepSeek V4.1 Flash 1214 (`deepseek-v4.1-flash-1214`)、MiniMax M4 (`MiniMax-M4`)、Claude Opus 5.5 (`claude-opus-5-5`)、Claude Fable 5.2 (`claude-fable-5-2`)、Claude Sonnet 5.5 (`claude-sonnet-5-5`)、Claude Haiku 5.5 (`claude-haiku-5-5`)、GPT-6.2 Sol (`gpt-6.2-sol`)、GPT-6.2 Astra (`gpt-6.2-astra`)、GPT-6.1 Terra (`gpt-6.1-terra`) 或 GPT-6 Luna (`gpt-6-luna`)。列表里会出现 HaryAI 的全部模型，能对话的只有这几个。
 3. 在 **Options** 里把 **Maximum Number of Tokens** 设为 4096 或更大。DeepSeek 会先思考再回答，上限太小可能拿不到回答。
 
 示例：[AI Agent 写提示词，HaryAI 出视频](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json)（Seedance 2.5 Flash，480p）。导入后选好你的两个凭证即可。
@@ -75,4 +75,4 @@ Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 - [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill)：Claude Code 和 Codex 用的 Seed Audio skill
 - 接口文档：[docs/video.md](https://haryai.com/docs/video.md)、[docs/image.md](https://haryai.com/docs/image.md)、[docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT 许可。价格截至 2026-12-12。
+MIT 许可。价格截至 2026-12-15。
