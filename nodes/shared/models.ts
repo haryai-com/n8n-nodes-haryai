@@ -283,7 +283,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"minSeconds": 3,
 		"maxSeconds": 45,
 		"references": {
-			"image": 2,
+			"image": 0,
 			"video": 0,
 			"audio": 0,
 			"seconds": 0
@@ -305,7 +305,7 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"minSeconds": 3,
 		"maxSeconds": 45,
 		"references": {
-			"image": 2,
+			"image": 0,
 			"video": 0,
 			"audio": 0,
 			"seconds": 0

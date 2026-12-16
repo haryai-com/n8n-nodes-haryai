@@ -401,8 +401,8 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 			if (frames && (roles.includes('reference_image') || media.length)) {
 				throw new NodeOperationError(this.getNode(), 'Use a first/last frame, or reference images, videos and audio, not both', { itemIndex: i });
 			}
-			if (model.nativeApi && roles.includes('reference_image')) {
-				throw new NodeOperationError(this.getNode(), `${model.name} takes a first and a last frame, not reference images: set the images' role to First Frame or Last Frame`, { itemIndex: i });
+			if (!model.references.image && roles.includes('reference_image')) {
+				throw new NodeOperationError(this.getNode(), `${model.name} takes no reference images, only a first and a last frame: set the images' role to First Frame or Last Frame`, { itemIndex: i });
 			}
 			const { image: maxImages, video: maxVideos, audio: maxAudio } = model.references;
 			const videos = media.filter((m) => m.type === 'video');
