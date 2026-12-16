@@ -14,6 +14,7 @@ export interface VideoModel {
 	draft: boolean;
 	/** "ark": ModelArk's tasks at /api/v3 (Seedance); "dashscope": Alibaba's at /api/v1 (HappyWan). */
 	api: string;
+	audio?: "always";
 }
 
 export interface ImageModel {
@@ -267,6 +268,48 @@ export const VIDEO_MODELS: VideoModel[] = [
 		},
 		"draft": false,
 		"api": "dashscope"
+	},
+	{
+		"value": "kling-4.5-preview-cn",
+		"id": "kling-4.5-preview-cn",
+		"name": "Kling 4.5 Preview",
+		"description": "Text or first and last frames, with sound and up to 45 seconds per clip. Draft at 480p, then render at 1080p.",
+		"resolutions": [
+			"480p",
+			"1080p"
+		],
+		"minSeconds": 3,
+		"maxSeconds": 45,
+		"references": {
+			"image": 2,
+			"video": 0,
+			"audio": 0,
+			"seconds": 0
+		},
+		"draft": true,
+		"api": "ark",
+		"audio": "always"
+	},
+	{
+		"value": "kling-4.5-preview",
+		"id": "kling-4.5-preview",
+		"name": "Kling 4.5 Preview Unlock",
+		"description": "The international edition for text or first and last frames, with sound and up to 45 seconds per clip.",
+		"resolutions": [
+			"480p",
+			"1080p"
+		],
+		"minSeconds": 3,
+		"maxSeconds": 45,
+		"references": {
+			"image": 2,
+			"video": 0,
+			"audio": 0,
+			"seconds": 0
+		},
+		"draft": true,
+		"api": "ark",
+		"audio": "always"
 	}
 ];
 

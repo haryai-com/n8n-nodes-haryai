@@ -444,9 +444,9 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 				duration,
 				resolution,
 				ratio: this.getNodeParameter('ratio', i) as string,
-				generate_audio: this.getNodeParameter('generateAudio', i) as boolean,
+				generate_audio: model.audio === 'always' || (this.getNodeParameter('generateAudio', i) as boolean),
 				...(draft ? { draft: true } : {}),
-				...(lastFrame ? { return_last_frame: true } : {}),
+				...(lastFrame && model.audio !== 'always' ? { return_last_frame: true } : {}),
 			};
 			const submitted = await api.call(this, 'POST', '/contents/generations/tasks', body);
 
