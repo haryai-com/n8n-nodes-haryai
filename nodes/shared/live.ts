@@ -34,6 +34,8 @@ export function videoModel(card: IDataObject): VideoModel {
 		references: (card.references as VideoModel['references']) ?? known?.references ?? { image: 0, video: 0, audio: 0, seconds: 30 },
 		draft: (card.draft as boolean) ?? known?.draft ?? false,
 		api: (card.api as string) ?? known?.api ?? 'ark',
+		...(((card.audio as string) ?? known?.audio) === 'always' && { audio: 'always' as const }),
+		...(((card.nativeApi as string) ?? known?.nativeApi) && { nativeApi: (card.nativeApi as string) ?? known?.nativeApi }),
 	};
 }
 

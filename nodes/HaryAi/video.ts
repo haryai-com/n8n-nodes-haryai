@@ -13,8 +13,13 @@ import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
 import { VIDEO_MODELS, type VideoModel } from '../shared/models';
 import { findModel, videoOptions } from '../shared/live';
 
+const MIN_SECONDS = Math.min(...VIDEO_MODELS.map((m) => m.minSeconds));
 const MAX_SECONDS = Math.max(...VIDEO_MODELS.map((m) => m.maxSeconds));
 const DRAFT_MODELS = VIDEO_MODELS.filter((m) => m.draft);
+// Models behind the gateway's compatibility layer (nativeApi set): first and
+// last frames only, sound always, no return_last_frame. Their option values
+// hide the fields they don't take.
+const COMPAT_VALUES = VIDEO_MODELS.filter((m) => m.nativeApi).map((m) => m.value);
 
 /** A call to ModelArk's task API (Seedance), or with `dashscope` to
  *  Alibaba's (HappyWan) at /api/v1 beside it. */
@@ -215,9 +220,9 @@ export const videoProperties: INodeProperties[] = [
 		displayName: 'Duration (Seconds)',
 		name: 'duration',
 		type: 'number',
-		typeOptions: { minValue: 4, maxValue: MAX_SECONDS },
+		typeOptions: { minValue: MIN_SECONDS, maxValue: MAX_SECONDS },
 		default: 5,
-		description: 'Billed per second of output',
+		description: "Whole seconds, billed per second of output. If the model doesn't make this length, the node stops before submitting and says which lengths it makes.",
 		displayOptions: making,
 	},
 	{
@@ -226,7 +231,7 @@ export const videoProperties: INodeProperties[] = [
 		type: 'boolean',
 		default: false,
 		description: 'Whether to generate sound, including spoken lines with lip sync',
-		displayOptions: making,
+		displayOptions: { ...making, hide: { model: COMPAT_VALUES } },
 	},
 	{
 		displayName: 'Draft',
@@ -314,7 +319,7 @@ export const videoProperties: INodeProperties[] = [
 		default: false,
 		description:
 			'Whether to also return the last frame (content.last_frame_url, and binary property "lastFrame" when downloading), to start the next clip from it',
-		displayOptions: { show: { operation: ['generate', 'submit', 'final'] } },
+		displayOptions: { show: { operation: ['generate', 'submit', 'final'] }, hide: { model: COMPAT_VALUES } },
 	},
 	{
 		displayName: 'Download Video',
@@ -360,7 +365,9 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 			}
 
 			const model = await modelOf.call(this, this.getNodeParameter('model', i) as string, i, cache);
-			const lastFrame = this.getNodeParameter('returnLastFrame', i, false) as boolean;
+			// Hidden for models that don't return one; a value saved before the
+			// model changed is never sent to them.
+			const lastFrame = !model.nativeApi && (this.getNodeParameter('returnLastFrame', i, false) as boolean);
 
 			if (operation === 'final') {
 				// The final keeps the draft's prompt, references, duration and ratio.
@@ -393,6 +400,9 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 			const frames = roles.some((r) => r !== 'reference_image');
 			if (frames && (roles.includes('reference_image') || media.length)) {
 				throw new NodeOperationError(this.getNode(), 'Use a first/last frame, or reference images, videos and audio, not both', { itemIndex: i });
+			}
+			if (model.nativeApi && roles.includes('reference_image')) {
+				throw new NodeOperationError(this.getNode(), `${model.name} takes a first and a last frame, not reference images: set the images' role to First Frame or Last Frame`, { itemIndex: i });
 			}
 			const { image: maxImages, video: maxVideos, audio: maxAudio } = model.references;
 			const videos = media.filter((m) => m.type === 'video');
@@ -446,7 +456,7 @@ export async function executeVideo(this: IExecuteFunctions): Promise<INodeExecut
 				ratio: this.getNodeParameter('ratio', i) as string,
 				generate_audio: model.audio === 'always' || (this.getNodeParameter('generateAudio', i) as boolean),
 				...(draft ? { draft: true } : {}),
-				...(lastFrame && model.audio !== 'always' ? { return_last_frame: true } : {}),
+				...(lastFrame ? { return_last_frame: true } : {}),
 			};
 			const submitted = await api.call(this, 'POST', '/contents/generations/tasks', body);
 

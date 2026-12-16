@@ -15,6 +15,8 @@ export interface VideoModel {
 	/** "ark": ModelArk's tasks at /api/v3 (Seedance); "dashscope": Alibaba's at /api/v1 (HappyWan). */
 	api: string;
 	audio?: "always";
+	/** Set when "ark" is the gateway's compatibility layer over the model's own API: it takes a first and last frame only (no reference images), always makes sound and has no return_last_frame. */
+	nativeApi?: string;
 }
 
 export interface ImageModel {
@@ -288,7 +290,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 		},
 		"draft": true,
 		"api": "ark",
-		"audio": "always"
+		"audio": "always",
+		"nativeApi": "kling"
 	},
 	{
 		"value": "kling-4.5-preview",
@@ -309,7 +312,8 @@ export const VIDEO_MODELS: VideoModel[] = [
 		},
 		"draft": true,
 		"api": "ark",
-		"audio": "always"
+		"audio": "always",
+		"nativeApi": "kling"
 	}
 ];
 
