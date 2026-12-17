@@ -75,4 +75,4 @@ Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 - [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill)：Claude Code 和 Codex 用的 Seed Audio skill
 - 接口文档：[docs/video.md](https://haryai.com/docs/video.md)、[docs/image.md](https://haryai.com/docs/image.md)、[docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT 许可。价格截至 2026-12-16。
+MIT 许可。价格截至 2026-12-17。

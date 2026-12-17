@@ -272,6 +272,27 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"api": "dashscope"
 	},
 	{
+		"value": "happywan-unlock",
+		"id": "happywan-unlock",
+		"name": "HappyWan Unlock",
+		"description": "The same model with fewer content limits, at a smaller discount.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 2,
+		"maxSeconds": 45,
+		"references": {
+			"image": 50,
+			"video": 10,
+			"audio": 10,
+			"seconds": 45
+		},
+		"draft": false,
+		"api": "dashscope"
+	},
+	{
 		"value": "kling-4.5-preview-cn",
 		"id": "kling-4.5-preview-cn",
 		"name": "Kling 4.5 Preview",
