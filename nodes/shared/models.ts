@@ -367,7 +367,7 @@ export const IMAGE_MODELS: ImageModel[] = [
 		"value": "nanoBanana21",
 		"id": "gemini-nano-banana-2.1",
 		"name": "Nano Banana 2.1",
-		"description": "The previous Nano Banana, at the same price. Use Nano Banana 3 unless the user asks for 2.1.",
+		"description": "The previous Nano Banana, for large batches that don't need Nano Banana 3's layers, transparent backgrounds or 8K, and when the user asks for 2.1.",
 		"sizes": [
 			"1K",
 			"2K",
