@@ -47,6 +47,46 @@ export interface AudioModel {
 
 export const VIDEO_MODELS: VideoModel[] = [
 	{
+		"value": "doubao-seedance-2-6-261215",
+		"id": "doubao-seedance-2-6-261215",
+		"name": "Seedance 2.6",
+		"description": "The newest Seedance for finished videos at 720p or 1080p, with sound; from text, images, a first and last frame or a reference video, and it edits or extends a video.",
+		"resolutions": [
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 30,
+		"references": {
+			"image": 30,
+			"video": 10,
+			"audio": 10,
+			"seconds": 30
+		},
+		"draft": false,
+		"api": "ark"
+	},
+	{
+		"value": "dreamina-seedance-2-6-261215",
+		"id": "dreamina-seedance-2-6-261215",
+		"name": "Seedance 2.6 Unlock",
+		"description": "The same model with fewer content limits, at a smaller discount.",
+		"resolutions": [
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 30,
+		"references": {
+			"image": 30,
+			"video": 10,
+			"audio": 10,
+			"seconds": 30
+		},
+		"draft": false,
+		"api": "ark"
+	},
+	{
 		"value": "full",
 		"id": "doubao-seedance-2-5-260628",
 		"name": "Seedance 2.5",
