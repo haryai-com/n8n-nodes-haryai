@@ -27,6 +27,8 @@ export interface ImageModel {
 	sizes: string[];
 	/** "size": WIDTHxHEIGHT (Seedream); "aspect": aspect_ratio and image_size (Nano Banana). */
 	dialect: string;
+	/** Reference images one request takes. */
+	maxImages: number;
 }
 
 /** Seed Audio: ModelArk's synchronous POST /api/v3/contents/generations. */
@@ -389,7 +391,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"1.5K",
 			"2K"
 		],
-		"dialect": "size"
+		"dialect": "size",
+		"maxImages": 10
 	},
 	{
 		"value": "gemini-nano-banana-3",
@@ -401,7 +404,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"2K",
 			"4K"
 		],
-		"dialect": "aspect"
+		"dialect": "aspect",
+		"maxImages": 14
 	},
 	{
 		"value": "nanoBanana21",
@@ -413,7 +417,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"2K",
 			"4K"
 		],
-		"dialect": "aspect"
+		"dialect": "aspect",
+		"maxImages": 14
 	},
 	{
 		"value": "nanoBanana2",
@@ -425,7 +430,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"2K",
 			"4K"
 		],
-		"dialect": "aspect"
+		"dialect": "aspect",
+		"maxImages": 14
 	},
 	{
 		"value": "gpt-image-2.6-sunburst",
@@ -437,7 +443,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"2K",
 			"4K"
 		],
-		"dialect": "openai"
+		"dialect": "openai",
+		"maxImages": 14
 	},
 	{
 		"value": "gpt-image-2.6-flare",
@@ -449,7 +456,8 @@ export const IMAGE_MODELS: ImageModel[] = [
 			"2K",
 			"4K"
 		],
-		"dialect": "openai"
+		"dialect": "openai",
+		"maxImages": 14
 	}
 ];
 

@@ -116,7 +116,7 @@ export const imageProperties: INodeProperties[] = [
 		typeOptions: { multipleValues: true },
 		placeholder: 'Add Image',
 		default: {},
-		description: 'Image URLs or data URIs to follow or edit, up to 14. Each is billed for Seedream.',
+		description: 'Image URLs or data URIs to follow or edit, up to 14 (Seedream takes fewer). Each is billed for Seedream.',
 		options: [
 			{
 				name: 'image',
@@ -154,7 +154,9 @@ export async function executeImage(this: IExecuteFunctions): Promise<INodeExecut
 			const refs = (((this.getNodeParameter('images', i, {}) as IDataObject).image ?? []) as IDataObject[])
 				.map((im) => (im.url as string)?.trim())
 				.filter(Boolean);
-			if (refs.length > 14) throw new NodeOperationError(this.getNode(), 'At most 14 reference images', { itemIndex: i });
+			if (refs.length > model.maxImages) {
+				throw new NodeOperationError(this.getNode(), `${model.name} takes at most ${model.maxImages} reference images`, { itemIndex: i });
+			}
 
 			let reply: IDataObject;
 			if (model.dialect === 'size') {

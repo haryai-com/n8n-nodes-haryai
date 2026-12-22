@@ -49,6 +49,7 @@ export function imageModel(card: IDataObject): ImageModel {
 		description: (card.bestFor as string) ?? known?.description ?? '',
 		sizes: (card.sizes as string[]) ?? known?.sizes ?? [],
 		dialect: (card.dialect as string) ?? known?.dialect ?? 'size',
+		maxImages: known?.maxImages ?? 14,
 	};
 }
 

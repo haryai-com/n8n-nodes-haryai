@@ -17,7 +17,7 @@ n8n 社区节点，通过 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?ut
 
 **Image**（Seedream、Nano Banana）：
 
-- Seedream 5.5、Nano Banana 2.1 和 Nano Banana 2：文生图，也可以照着最多 14 张参考图画或者改图（填链接或 data URI）
+- Seedream 5.5、Nano Banana 2.1 和 Nano Banana 2：文生图，也可以照着最多 14 张参考图（Seedream 最多 10 张）画或者改图（填链接或 data URI）
 - 图片作为二进制数据输出（`data`、`data_1`……）
 - n8n 的 AI Agent 可以把它当工具调用
 
@@ -75,4 +75,4 @@ Manual Trigger 接 HaryAI，Resource 选 Video，再选 Generate Video：
 - [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill)：Claude Code 和 Codex 用的 Seed Audio skill
 - 接口文档：[docs/video.md](https://haryai.com/docs/video.md)、[docs/image.md](https://haryai.com/docs/image.md)、[docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT 许可。价格截至 2026-12-18。
+MIT 许可。价格截至 2026-12-22。
