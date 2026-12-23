@@ -335,6 +335,27 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"api": "dashscope"
 	},
 	{
+		"value": "wan3.0-video",
+		"id": "wan3.0-video",
+		"name": "Wan 3.0",
+		"description": "Clips up to 30 seconds with sound for less than HappyWan, from text, images, a first and last frame or reference videos.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 2,
+		"maxSeconds": 30,
+		"references": {
+			"image": 10,
+			"video": 5,
+			"audio": 5,
+			"seconds": 15
+		},
+		"draft": false,
+		"api": "dashscope"
+	},
+	{
 		"value": "kling-4.5-preview-cn",
 		"id": "kling-4.5-preview-cn",
 		"name": "Kling 4.5 Preview",
