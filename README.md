@@ -46,7 +46,7 @@ Create a **HaryAI API** credential with your key from the [HaryAI account page](
 No extra node: n8n's own **OpenAI Chat Model** works with HaryAI.
 
 1. Create an **OpenAI** credential: API Key is your HaryAI key, **Base URL** is `https://api.haryai.com/v1`. Its test reads the model list, which is free.
-2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash 1017 (`deepseek-flash`), DeepSeek V4 Pro (`deepseek-v4-pro`), DeepSeek V4.1 Flash 1214 (`deepseek-v4.1-flash-1214`), MiniMax M4 (`MiniMax-M4`), Claude Opus 5.6 (`claude-opus-5-6`), Claude Opus 5.5 (`claude-opus-5-5`), Claude Fable 5.2 (`claude-fable-5-2`), Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Sonnet 5.5 (`claude-sonnet-5-5`), Claude Haiku 5.5 (`claude-haiku-5-5`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.2 Astra (`gpt-6.2-astra`), GPT-6.1 Terra (`gpt-6.1-terra`) or GPT-6 Luna (`gpt-6-luna`). The list shows every HaryAI model; only these chat models answer there.
+2. Under an **AI Agent**, add **OpenAI Chat Model** with that credential. In **Model**, choose DeepSeek V4.1 Flash (`deepseek-flash`), DeepSeek V4 Pro (`deepseek-v4-pro`), MiniMax M4 (`MiniMax-M4`), Claude Opus 5.6 (`claude-opus-5-6`), Claude Opus 5.5 (`claude-opus-5-5`), Claude Fable 5.2 (`claude-fable-5-2`), Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Sonnet 5.5 (`claude-sonnet-5-5`), Claude Haiku 5.5 (`claude-haiku-5-5`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.2 Astra (`gpt-6.2-astra`), GPT-6.1 Terra (`gpt-6.1-terra`) or GPT-6 Luna (`gpt-6-luna`). The list shows every HaryAI model; only these chat models answer there.
 3. Under **Options**, set **Maximum Number of Tokens** to 4096 or more. DeepSeek thinks before it answers, and a small limit can leave the answer empty.
 
 Example: [an AI Agent writes the prompt, HaryAI makes the video](https://github.com/haryai-com/n8n-nodes-haryai/blob/master/examples/deepseek-writes-the-prompt.json) (Seedance 2.5 Flash, 480p). Import it, then pick your two credentials.
@@ -75,4 +75,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill): Seed Audio in Claude Code and Codex
 - API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md), [docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT. Prices as of 2026-12-22.
+MIT. Prices as of 2026-12-23.
