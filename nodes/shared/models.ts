@@ -89,10 +89,31 @@ export const VIDEO_MODELS: VideoModel[] = [
 		"api": "ark"
 	},
 	{
+		"value": "doubao-seedance-2-6-flash-261215",
+		"id": "doubao-seedance-2-6-flash-261215",
+		"name": "Seedance 2.6 Flash",
+		"description": "Drafts and cheaper videos on the newest Seedance, at 480p, 720p or 1080p.",
+		"resolutions": [
+			"480p",
+			"720p",
+			"1080p"
+		],
+		"minSeconds": 4,
+		"maxSeconds": 30,
+		"references": {
+			"image": 10,
+			"video": 5,
+			"audio": 5,
+			"seconds": 30
+		},
+		"draft": false,
+		"api": "ark"
+	},
+	{
 		"value": "dreamina-seedance-2-6-flash-261215",
 		"id": "dreamina-seedance-2-6-flash-261215",
 		"name": "Seedance 2.6 Flash Unlock",
-		"description": "Cheap videos at 720p or 1080p on the newest Seedance, with fewer content limits; the same inputs as Seedance 2.6.",
+		"description": "The same model with fewer content limits, at a smaller discount.",
 		"resolutions": [
 			"720p",
 			"1080p"

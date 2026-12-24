@@ -75,4 +75,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill): Seed Audio in Claude Code and Codex
 - API reference: [docs/video.md](https://haryai.com/docs/video.md), [docs/image.md](https://haryai.com/docs/image.md), [docs/audio.md](https://haryai.com/docs/audio.md)
 
-MIT. Prices as of 2026-12-23.
+MIT. Prices as of 2026-12-24.
